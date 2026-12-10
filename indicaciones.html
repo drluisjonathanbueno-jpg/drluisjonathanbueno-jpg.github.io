@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <script src="/registrar-sw.js"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="DocuMed" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icono-180.png" />
+    <title>DocuMed - Indicaciones médicas</title>
+    <link rel="icon" type="image/svg+xml" href="/marca.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/modulos.css" />
+    <link rel="stylesheet" href="/tema.css" />
+    <script src="/tema.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="/marca.svg" alt="DocuMed" />
+        <div>
+          <p class="eyebrow">Procesamiento local/offline</p>
+          <h1>DocuMed</h1>
+        </div>
+      </div>
+      <nav class="modulos-nav" aria-label="Módulos"></nav>
+      <div class="topbar-actions">
+        <div class="status" id="status">Listo</div>
+        <button type="button" id="saveDoc" class="pill-button">Guardar</button>
+        <button type="button" id="printDoc" class="primary">Imprimir<span class="solo-ancho">&nbsp;/ guardar PDF</span></button>
+      </div>
+    </header>
+
+    <main class="layout modulo-layout">
+      <div class="column side">
+        <section class="panel">
+          <h2>Indicaciones guardadas</h2>
+          <div class="row">
+            <select id="savedSelect"></select>
+            <button type="button" id="loadSaved">Abrir</button>
+          </div>
+          <div class="row actions">
+            <button type="button" id="newDoc">Nueva</button>
+            <button type="button" id="duplicateDoc" title="Copia estas indicaciones para el siguiente ciclo">Copiar para siguiente ciclo</button>
+            <button type="button" id="deleteDoc" class="hidden">Eliminar</button>
+          </div>
+          <div class="row actions">
+            <button type="button" id="goQuote" data-pagina="/cotizacion.html">Cotizar este tratamiento</button>
+            <button type="button" id="goLog" data-pagina="/bitacora.html">Hacer su bitácora</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Esquemas de tratamiento guardados</h2>
+          <div class="row">
+            <select id="schemeSelect"></select>
+            <button type="button" id="loadScheme">Cargar</button>
+          </div>
+          <div class="row actions">
+            <button type="button" id="saveScheme">Guardar esquema actual</button>
+            <button type="button" id="deleteScheme">Eliminar esquema</button>
+          </div>
+          <p class="hint">Un esquema (ej. BEP) guarda sus medicamentos con dosis en mg, por kg o por m², dilución, tiempo, días y frecuencia. Al cargarlo, las dosis se calculan con el peso y la talla del paciente. También sirve para cotizar desde Cotización.</p>
+        </section>
+
+        <section class="panel">
+          <h2>1. Médico y paciente</h2>
+          <div class="grid two">
+            <label class="wide">Médico tratante<select id="doctorSelect"></select></label>
+            <label class="wide">Paciente guardado<select id="patientSelect"></select></label>
+            <label class="wide">Nombre del paciente<input id="patient_full_name" /></label>
+            <label class="wide">Diagnóstico (encabezado)<input id="diagnosis" /></label>
+            <label>Etapa (AJCC 9a Edición)<input id="stage" placeholder="EC III (T4a N0 M0)" /></label>
+            <label>Sexo
+              <select id="patient_sex"><option value="">Sin indicar</option><option>Masculino</option><option>Femenino</option></select>
+            </label>
+            <label>Fecha de nacimiento<input id="patient_birth_date" placeholder="dd/mm/aaaa" /></label>
+            <label>Edad<input id="patient_age" readonly /></label>
+            <label class="wide">Alergias (antecedentes)<input id="allergies" placeholder="Negadas" /></label>
+            <label class="wide">Comórbidos (antecedentes)<input id="comorbidities" placeholder="DM2, HAS" /></label>
+            <label class="wide">Lugar<input id="place" /></label>
+            <label>Fecha del documento<input id="doc_date" type="date" /></label>
+            <label>Hora<input id="doc_time" type="time" /></label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>2. Diagnósticos y secuencia de tratamiento</h2>
+          <div class="stack">
+            <label>Resumen
+              <textarea id="summary" placeholder="Paciente masculino de 59 años de edad con diagnóstico de..."></textarea>
+            </label>
+            <button type="button" id="suggestSummary">Sugerir resumen con edad y diagnóstico</button>
+            <label>Secuencia de tratamiento (un punto por renglón)
+              <textarea id="sequence" rows="5" placeholder="PO Nefrectomía izquierda el día 02/09/2026&#10;RHP Carcinoma de células claras...&#10;Candidato a 1ª línea con esquema..."></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>3. Somatometría</h2>
+          <div class="grid three">
+            <label>Peso (kg)<input id="weight" inputmode="decimal" /></label>
+            <label>Talla (m)<input id="height" inputmode="decimal" /></label>
+            <label>SC (m², DuBois)<input id="bsa" readonly /></label>
+            <label>ECOG
+              <select id="ecog"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+            </label>
+          </div>
+          <p class="hint" id="bsaHint">La superficie corporal se calcula sola con la fórmula de DuBois.</p>
+        </section>
+
+        <section class="panel">
+          <h2>4. Esquema de tratamiento</h2>
+          <div class="grid two">
+            <label class="wide">Nombre del esquema<input id="scheme_name" /></label>
+            <label class="wide">Medicamentos<input id="scheme_drugs" placeholder="Axitinib-Pembrolizumab" /></label>
+            <label>No. de ciclo<input id="cycle_number" type="number" min="1" max="60" /></label>
+            <label>Fecha de administración<input id="application_date" type="date" /></label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>5. Indicaciones médicas</h2>
+          <p class="hint">Si la dosis es por m² o por kg, la dosis total se calcula con la somatometría; puedes corregirla a mano.</p>
+          <div id="groups"></div>
+        </section>
+
+        <section class="panel">
+          <h2>6. Calendario de tratamiento</h2>
+          <div class="grid two">
+            <label>¿Cuántos ciclos?<input id="cal_cycles" type="number" min="1" max="60" /></label>
+            <label>Frecuencia
+              <select id="cal_frequency">
+                <option value="7">Semanal</option>
+                <option value="14">Bisemanal (cada 2 semanas)</option>
+                <option value="21">Trisemanal (cada 3 semanas)</option>
+                <option value="28">Mensual (cada 4 semanas)</option>
+                <option value="otra">Otra (indicar cada cuántos días)</option>
+              </select>
+            </label>
+            <label class="cal-semanal hidden">¿Cuántas semanas de tratamiento continuo?<input id="cal_weeks_on" type="number" min="1" max="12" /></label>
+            <label class="cal-semanal hidden">¿Cuántas semanas de descanso?<input id="cal_weeks_off" type="number" min="0" max="12" /></label>
+            <label id="cal_cycle_days_label" class="hidden">Cada cuántos días<input id="cal_cycle_days" type="number" min="1" max="120" /></label>
+            <label>Duración del ciclo (días de tratamiento)<input id="cal_treatment_days" type="number" min="1" max="60" /></label>
+            <label>Fecha inicial<input id="cal_start" type="date" /></label>
+            <label class="wide">Esquema de terapia<input id="cal_scheme" /></label>
+          </div>
+          <div class="mini-cal-box">
+            <p class="mini-cal-titulo">Días de aplicación de cada ciclo</p>
+            <p class="hint">Toca los días en que se aplica el tratamiento; sirve para esquemas discontinuos (por ejemplo, días 1 a 5, 8 y 15). Con la fecha inicial se ven las fechas reales.</p>
+            <div id="cal_minical" class="mini-cal" role="group" aria-label="Días de aplicación del ciclo"></div>
+            <p id="cal_minical_texto" class="mini-cal-texto"></p>
+          </div>
+          <div id="calendarRows" class="cal-rows"></div>
+        </section>
+
+        <section class="panel">
+          <details id="letterheadBox">
+            <summary>Membrete y firma</summary>
+            <div class="stack membrete-form">
+              <label>Encabezado (un renglón por línea; el primero es el nombre)
+                <textarea id="letter_header" rows="7"></textarea>
+              </label>
+              <label>Pie de página (un renglón por línea)
+                <textarea id="letter_footer" rows="3"></textarea>
+              </label>
+              <label>Texto bajo la firma<input id="letter_signature" /></label>
+              <label class="check"><input type="checkbox" id="use_signature" checked />Incluir la firma del médico</label>
+              <button type="button" id="saveLetterhead">Guardar membrete en el médico</button>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <div class="column main">
+        <section class="panel preview-doc">
+          <div class="section-head">
+            <div>
+              <h2>Vista previa</h2>
+              <p>Así sale la hoja al imprimir o guardar como PDF (tamaño carta).</p>
+            </div>
+          </div>
+          <div class="hoja-marco" id="paperFrame">
+            <article class="hoja" id="paper"></article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="/nav.js"></script>
+    <script src="/comun.js"></script>
+    <script src="/indicaciones.js"></script>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="DocuMed" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icono-180.png" />
+    <link rel="icon" type="image/svg+xml" href="/marca.svg" />
+    <title>DocuMed portátil</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/registrar-sw.js"></script>
+  </head>
+  <body>
+    <main class="inventario" style="max-width:640px;margin:40px auto;padding:0 16px">
+      <section class="panel">
+        <h2>DocuMed portátil</h2>
+        <p id="estado">Preparando DocuMed en este iPad…</p>
+        <p class="hint">Para tenerla como app: en Safari toca Compartir → «Agregar a pantalla de inicio». Después funciona sin internet y sin la Mac. Tus pacientes se guardan solo en este iPad; respáldalos en «Respaldo».</p>
+      </section>
+    </main>
+    <script>
+      // Entra a Indicaciones cuando el servidor de bolsillo ya responde.
+      (async function () {
+        if (!("serviceWorker" in navigator)) return;
+        await navigator.serviceWorker.ready;
+        for (let i = 0; i < 40 && !navigator.serviceWorker.controller; i += 1) await new Promise((r) => setTimeout(r, 150));
+        if (navigator.serviceWorker.controller) location.replace("/indicaciones.html");
+        else document.getElementById("estado").textContent = "Toca para continuar.";
+      })();
+      document.addEventListener("click", () => location.replace("/indicaciones.html"));
+    </script>
+  </body>
+</html>

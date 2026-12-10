@@ -1,0 +1,451 @@
+/* Modo oscuro de DocuMed, para trabajar con poca luz: fondo negro, controles grises y letra
+   blanca calida o sepia. Se activa con <html data-tema="oscuro"> (tema.js y el boton de nav.js).
+   Las hojas imprimibles siguen siendo papel blanco, atenuado en pantalla; al imprimir nada cambia. */
+
+.tema-boton {
+  white-space: nowrap;
+}
+
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --panel: #111111;
+  --ink: #f5eedf;
+  --muted: #cdb88f;
+  --line: #3d3d3d;
+  --brand: #e6d2a8;
+  --brand-dark: #ecdcb8;
+  --brand-2: #ff8f85;
+  --accent: #d9c28f;
+  --soft: #262626;
+  --shadow: none;
+  --control: #2e2e2e;
+  --control-borde: #666666;
+  --seleccion: #d9c28f;
+}
+
+@media screen {
+  :root[data-tema="oscuro"] .topbar {
+    background: rgba(0, 0, 0, .88);
+  }
+
+  :root[data-tema="oscuro"] .tabbar {
+    background: rgba(0, 0, 0, .94);
+  }
+
+  :root[data-tema="oscuro"] .panel {
+    border-color: var(--line);
+  }
+
+  /* Cuadros de captura y de seleccion: grises, con letra clara. */
+  :root[data-tema="oscuro"] input,
+  :root[data-tema="oscuro"] select,
+  :root[data-tema="oscuro"] textarea {
+    background: var(--control);
+    border-color: var(--control-borde);
+    color: var(--ink);
+  }
+
+  :root[data-tema="oscuro"] ::placeholder {
+    color: #a3957a;
+    opacity: 1;
+  }
+
+  :root[data-tema="oscuro"] input:focus,
+  :root[data-tema="oscuro"] select:focus,
+  :root[data-tema="oscuro"] textarea:focus {
+    border-color: var(--seleccion);
+    box-shadow: 0 0 0 3px rgba(217, 194, 143, .3);
+  }
+
+  :root[data-tema="oscuro"] input[type="checkbox"] {
+    accent-color: var(--seleccion);
+  }
+
+  :root[data-tema="oscuro"] .locked input,
+  :root[data-tema="oscuro"] .locked textarea {
+    background: #1a1a1a;
+    color: var(--muted);
+  }
+
+  :root[data-tema="oscuro"] button,
+  :root[data-tema="oscuro"] .download,
+  :root[data-tema="oscuro"] button.pill-button,
+  :root[data-tema="oscuro"] .cerrar-libro {
+    background: var(--control);
+    border-color: var(--control-borde);
+    color: var(--ink);
+  }
+
+  :root[data-tema="oscuro"] button:hover:not(:disabled),
+  :root[data-tema="oscuro"] .download:hover,
+  :root[data-tema="oscuro"] button.pill-button:hover:not(:disabled) {
+    background: #3d3d3d;
+    border-color: #999999;
+  }
+
+  /* Accion principal: gris mas claro, para distinguirla de los demas botones. */
+  :root[data-tema="oscuro"] button.primary,
+  :root[data-tema="oscuro"] .acciones-libro a:first-child {
+    background: #6a6a6a;
+    border-color: #9a9a9a;
+    color: #ffffff;
+  }
+
+  :root[data-tema="oscuro"] button.primary:hover:not(:disabled) {
+    background: #7c7c7c;
+    border-color: #b5b5b5;
+    color: #ffffff;
+  }
+
+  :root[data-tema="oscuro"] button.primary.danger,
+  :root[data-tema="oscuro"] .acciones-libro .borrar-paciente {
+    background: var(--control);
+    border-color: #a8544c;
+    color: var(--brand-2);
+  }
+
+  :root[data-tema="oscuro"] button.primary.danger:hover:not(:disabled) {
+    background: #b42339;
+    border-color: #b42339;
+    color: #ffffff;
+  }
+
+  :root[data-tema="oscuro"] button.link-button {
+    background: transparent;
+    border-color: transparent;
+    color: var(--brand-2);
+  }
+
+  /* Lo elegido (pestaña, opcion, dia, capitulo): fondo sepia con letra negra. */
+  :root[data-tema="oscuro"] .indice button[aria-pressed="true"],
+  :root[data-tema="oscuro"] button.cie-opcion[aria-pressed="true"],
+  :root[data-tema="oscuro"] button.choice-option[aria-pressed="true"],
+  :root[data-tema="oscuro"] .signos-dias button[aria-pressed="true"],
+  :root[data-tema="oscuro"] .capitulos button[aria-current="true"],
+  :root[data-tema="oscuro"] .modulos-nav a[aria-current="page"],
+  :root[data-tema="oscuro"] .vista-switch button[aria-selected="true"] {
+    background: var(--seleccion);
+    border-color: var(--seleccion);
+    box-shadow: none;
+    color: #000000;
+  }
+
+  :root[data-tema="oscuro"] .capitulos button[aria-current="true"] .cuenta {
+    background: rgba(0, 0, 0, .18);
+  }
+
+  :root[data-tema="oscuro"] .capitulos .cuenta {
+    background: rgba(255, 255, 255, .12);
+  }
+
+  :root[data-tema="oscuro"] .progress div {
+    background: var(--seleccion);
+  }
+
+  /* Avisos: ambar y verde sobre fondo oscuro. */
+  :root[data-tema="oscuro"] .med input.falta {
+    background: #2e2300;
+    border-color: #e0a526;
+  }
+
+  :root[data-tema="oscuro"] .aviso-faltan,
+  :root[data-tema="oscuro"] .badge.warn,
+  :root[data-tema="oscuro"] .warnings,
+  :root[data-tema="oscuro"] .field-block.questions,
+  :root[data-tema="oscuro"] .field-chip,
+  :root[data-tema="oscuro"] .sello.pendiente {
+    background: #2e2300;
+    border-color: #7a5c12;
+    color: #ffd98a;
+  }
+
+  :root[data-tema="oscuro"] .field-hint.fuente-nota mark {
+    background: #4a3c00;
+    color: #ffe9a8;
+  }
+
+  :root[data-tema="oscuro"] .field-chip.expediente {
+    background: #0f3324;
+    color: #93e2b8;
+  }
+
+  :root[data-tema="oscuro"] button.link-expediente {
+    background: transparent;
+    border-color: transparent;
+    color: var(--brand);
+  }
+
+  :root[data-tema="oscuro"] .field-chip.recordado {
+    background: #16283a;
+    color: #a9cdf0;
+  }
+
+  :root[data-tema="oscuro"] .answered .field-chip,
+  :root[data-tema="oscuro"] .sello.llena {
+    background: #0f3324;
+    color: #93e2b8;
+  }
+
+  :root[data-tema="oscuro"] .field-card {
+    background: #171717;
+  }
+
+  :root[data-tema="oscuro"] .field-card.question {
+    border-color: #7a5c12;
+    border-left-color: #e0a526;
+  }
+
+  :root[data-tema="oscuro"] .field-card.question.answered {
+    border-left-color: #2e9e6b;
+  }
+
+  :root[data-tema="oscuro"] .dropzone {
+    border-color: var(--control-borde);
+  }
+
+  :root[data-tema="oscuro"] body.dragging .dropzone {
+    background: #3a3a3a;
+  }
+
+  /* La firma es tinta azul sobre fondo transparente: necesita papel claro. */
+  :root[data-tema="oscuro"] .signature-preview {
+    background: #e9e0cd;
+  }
+
+  :root[data-tema="oscuro"] .overlay {
+    background: rgba(0, 0, 0, .72);
+  }
+
+  :root[data-tema="oscuro"] .overlay.solid {
+    background: #000000;
+  }
+
+  :root[data-tema="oscuro"] .overlay-card {
+    background: #171717;
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .7);
+  }
+
+  :root[data-tema="oscuro"] .processing {
+    background: rgba(0, 0, 0, .9);
+  }
+
+  /* Hoja imprimible: sigue siendo papel blanco, con menos brillo para no deslumbrar. */
+  :root[data-tema="oscuro"] .hoja-marco {
+    background: #0a0a0a;
+  }
+
+  :root[data-tema="oscuro"] .hoja {
+    box-shadow: none;
+    filter: brightness(.8);
+  }
+
+  /* Grafica de signos: conserva su codigo de colores (TA rojo oscuro, dolor negro) sobre papel sepia. */
+  :root[data-tema="oscuro"] .grafica-signos {
+    background: #e2d8c3;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  :root[data-tema="oscuro"] .grafica-signos figcaption {
+    color: #1b1b1b;
+  }
+
+  :root[data-tema="oscuro"] .grafica-signos .leyenda-signos {
+    color: #3d3d3d;
+  }
+
+  :root[data-tema="oscuro"] .grafica-signos .eje {
+    fill: #3d3d3d;
+  }
+
+  :root[data-tema="oscuro"] .grafica-signos .rejilla {
+    stroke: #c4b9a2;
+  }
+
+  :root[data-tema="oscuro"] .grafica-signos .rejilla.vertical {
+    stroke: #d2c8b2;
+  }
+
+  /* Biblioteca: la sala baja de luz, como de noche con la lampara encendida; las hojas del libro son oscuras. */
+  /* El estudio al anochecer: el bosque y el piso bajan de luz y los rayos casi se apagan. */
+  :root[data-tema="oscuro"] .sala {
+    background: #10151c;
+  }
+
+  :root[data-tema="oscuro"] .ventanal {
+    filter: brightness(.42) saturate(.75) hue-rotate(8deg);
+  }
+
+  :root[data-tema="oscuro"] .piso,
+  :root[data-tema="oscuro"] .mesa,
+  :root[data-tema="oscuro"] .techo {
+    filter: brightness(.45);
+  }
+
+  /* De noche la lampara del escritorio es la luz principal: no se atenua. */
+  :root[data-tema="oscuro"] .decor .pila,
+  :root[data-tema="oscuro"] .decor .planta {
+    filter: brightness(.6);
+  }
+
+  :root[data-tema="oscuro"] .rayos {
+    --fuerza: .28;
+  }
+
+  :root[data-tema="oscuro"] .sombras {
+    filter: blur(5px) brightness(.4);
+  }
+
+  :root[data-tema="oscuro"] .librero {
+    filter: brightness(.6);
+  }
+
+  :root[data-tema="oscuro"] .biblioteca-cabeza,
+  :root[data-tema="oscuro"] .indice {
+    background: rgba(16, 18, 22, .74);
+    border-color: rgba(255, 255, 255, .12);
+  }
+
+  /* De noche, la foto del estudio baja de luz junto con el bosque. */
+  :root[data-tema="oscuro"] .sala.escena .base,
+  :root[data-tema="oscuro"] .sala.escena .frente {
+    filter: brightness(.5) saturate(.8);
+  }
+
+  :root[data-tema="oscuro"] button.libro,
+  :root[data-tema="oscuro"] button.libro:hover:not(:disabled),
+  :root[data-tema="oscuro"] button.libro:focus-visible {
+    background: var(--fondo-lomo);
+    border-color: transparent;
+    color: var(--letra);
+  }
+
+  :root[data-tema="oscuro"] .pagina {
+    background: #171411;
+  }
+
+  :root[data-tema="oscuro"] .pagina.izquierda {
+    box-shadow: inset -26px 0 28px -22px rgba(0, 0, 0, .8), -2px 0 0 #2a251d, -4px 1px 0 #1c1813, -6px 2px 0 #2a251d;
+  }
+
+  :root[data-tema="oscuro"] .pagina.derecha {
+    box-shadow: inset 26px 0 28px -22px rgba(0, 0, 0, .8), 2px 0 0 #2a251d, 4px 1px 0 #1c1813, 6px 2px 0 #2a251d;
+  }
+
+  :root[data-tema="oscuro"] .acciones-libro a + a {
+    background: var(--control);
+    border-color: var(--control-borde);
+    color: var(--ink);
+  }
+}
+
+/* En telefono el estado es un aviso flotante: sepia con letra negra. */
+@media screen and (max-width: 760px) {
+  :root[data-tema="oscuro"] .status {
+    background: var(--seleccion);
+    color: #000000;
+  }
+}
+
+/* Marcas de color de cada signo (TA rojo oscuro, dolor negro): con un borde claro se distinguen sobre el fondo negro. */
+@media screen {
+  :root[data-tema="oscuro"] .signos-tabla th i {
+    box-shadow: 0 0 0 1.5px #d6d6d6;
+  }
+}
+
+.tema-boton .solo-ancho {
+  margin-left: 5px;
+}
+
+/* ---------- Diseño DocuMed (noviembre 2026) en modo oscuro ---------- */
+:root[data-tema="oscuro"] {
+  --brand-claro: rgba(217, 194, 143, .14);
+  --sombra-flotante: 0 12px 32px rgba(0, 0, 0, .6);
+}
+
+@media screen {
+  /* Simbolo: el azul de UMO se aclara para leerse sobre negro. */
+  :root[data-tema="oscuro"] .marca-hoja {
+    fill: #2f6fa6;
+  }
+
+  :root[data-tema="oscuro"] .topbar {
+    background: rgba(0, 0, 0, .82);
+  }
+
+  :root[data-tema="oscuro"] .modulos-nav a[aria-current="page"] {
+    background: var(--brand-claro);
+    border-color: transparent;
+    color: var(--seleccion);
+  }
+
+  :root[data-tema="oscuro"] .modulos-nav a[aria-current="page"]::after {
+    background: var(--seleccion);
+  }
+
+  :root[data-tema="oscuro"] .cuenta-boton,
+  :root[data-tema="oscuro"] .cuenta-boton:hover:not(:disabled) {
+    background: var(--seleccion);
+    border-color: var(--seleccion);
+    color: #000;
+  }
+
+  :root[data-tema="oscuro"] button.cuenta-opcion,
+  :root[data-tema="oscuro"] button.aviso-cerrar,
+  :root[data-tema="oscuro"] button.ayuda-mas {
+    background: transparent;
+    border-color: transparent;
+    color: var(--ink);
+  }
+
+  :root[data-tema="oscuro"] button.cuenta-opcion:hover:not(:disabled),
+  :root[data-tema="oscuro"] button.cuenta-opcion:focus-visible {
+    background: #262626;
+  }
+
+  :root[data-tema="oscuro"] button.cuenta-opcion.peligro {
+    color: var(--brand-2);
+  }
+
+  :root[data-tema="oscuro"] button.ayuda-mas {
+    color: var(--seleccion);
+  }
+
+  :root[data-tema="oscuro"] .cuenta-menu,
+  :root[data-tema="oscuro"] .aviso {
+    background: #161616;
+    border-color: #3a3a3a;
+  }
+
+  :root[data-tema="oscuro"] .aviso-error {
+    border-color: #6b2c33;
+  }
+
+  :root[data-tema="oscuro"] .zona-archivo {
+    background: #141414;
+    border-color: #4a4a4a;
+  }
+
+  :root[data-tema="oscuro"] .zona-archivo.con-archivo {
+    background: #1c1c1c;
+  }
+
+  :root[data-tema="oscuro"] .zona-archivo > svg {
+    stroke: var(--seleccion);
+  }
+
+  :root[data-tema="oscuro"] :focus-visible {
+    outline-color: var(--seleccion);
+  }
+
+  :root[data-tema="oscuro"] .tabbar a[aria-current="page"] {
+    color: var(--seleccion);
+  }
+
+  :root[data-tema="oscuro"] .tabbar a[aria-current="page"]::before {
+    background: var(--seleccion);
+  }
+}

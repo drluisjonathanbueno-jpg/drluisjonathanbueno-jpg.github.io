@@ -1,0 +1,2339 @@
+:root {
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+  --ink: #111827;
+  --muted: #6b7280;
+  --line: #e5e8ee;
+  --brand: #0d4771;
+  --brand-dark: #0a3a5c;
+  --brand-2: #b42339;
+  --accent: #38a3e0;
+  --gold: #b79a64;
+  --soft: #f1f5f9;
+  --radius: 14px;
+  --radius-control: 10px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .04);
+  /* Alto de la barra inferior de modulos en telefono (0 en pantallas anchas). */
+  --tabbar: 0px;
+  /* Curvas de movimiento: salida firme para lo que entra o responde a un toque; entrada-salida para lo que se mueve en pantalla. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px));
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px max(20px, env(safe-area-inset-right, 0px)) 10px max(20px, env(safe-area-inset-left, 0px));
+  background: rgba(255, 255, 255, .88);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 900;
+}
+
+/* En pantallas anchas el encabezado (estado y acciones) queda siempre a la vista. */
+@media (min-width: 1081px) {
+  /* Con el encabezado fijo, al saltar a un panel este no debe quedar tapado. */
+  .panel {
+    scroll-margin-top: 84px;
+  }
+}
+
+.brand {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+}
+
+.brand-logo {
+  height: 36px;
+  width: auto;
+}
+
+h1, h2 {
+  margin: 0;
+}
+
+h1 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+
+h2 {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  margin-bottom: 14px;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  margin: 0 0 1px;
+  text-transform: uppercase;
+}
+
+.status,
+.badge {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--brand-dark);
+  padding: 7px 12px;
+  font-size: 12px;
+  background: var(--soft);
+}
+
+.layout {
+  align-items: start;
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  gap: 16px;
+  margin: 0 auto;
+  max-width: 1680px;
+  padding: 16px;
+}
+
+.column {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Una sola linea en la barra; el texto completo queda en el titulo (nav.js). */
+.status {
+  max-width: 30ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  flex-shrink: 0;
+}
+
+.badge.warn {
+  background: #fff7e6;
+  border-color: #f0d59a;
+  color: #8a5a00;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.progress {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  height: 8px;
+  margin: 12px 0 16px;
+  overflow: hidden;
+}
+
+.progress div {
+  background: var(--brand);
+  height: 100%;
+  transition: width .2s;
+  width: 0;
+}
+
+.stack,
+.grid {
+  display: grid;
+  gap: 12px;
+}
+
+.grid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+label {
+  color: var(--muted);
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 10px 12px;
+  width: 100%;
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56, 163, 224, .18);
+  outline: none;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--brand);
+}
+
+textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+button,
+.download {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 14px;
+  text-decoration: none;
+  transition: background .15s, border-color .15s, color .15s, transform .16s var(--ease-out);
+}
+
+button.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+button:hover:not(:disabled),
+.download:hover {
+  background: #fafbfc;
+  border-color: #c5ccd8;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #fff;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.section-head {
+  align-items: start;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-head p,
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 4px 0 0;
+}
+
+label .hint {
+  font-weight: 400;
+  margin: 0;
+}
+
+.fields-review {
+  display: grid;
+  gap: 18px;
+}
+
+.field-block h3 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.field-block.questions {
+  background: #fffaf0;
+  border: 1px solid #f0d59a;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.field-group {
+  margin-top: 14px;
+}
+
+.field-group h4,
+.field-group summary {
+  color: var(--brand-dark);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+}
+
+.field-group summary {
+  cursor: pointer;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.field-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+}
+
+.field-card.wide {
+  grid-column: 1 / -1;
+}
+
+.field-card.question {
+  border-color: #f0d59a;
+  border-left: 4px solid #e0a526;
+}
+
+.field-card.question.answered {
+  border-color: var(--line);
+  border-left-color: #2e9e6b;
+}
+
+.field-label {
+  align-items: start;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.field-chip {
+  background: #fff3d6;
+  border-radius: 999px;
+  color: #8a5a00;
+  flex-shrink: 0;
+  font-size: 10px;
+  padding: 3px 8px;
+}
+
+.answered .field-chip {
+  background: #e3f6ec;
+  color: #1c7a4f;
+}
+
+.field-hint {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.date-hint {
+  color: var(--brand-2);
+  display: none;
+}
+
+.field-card:has(.date-row.invalid) .date-hint {
+  display: block;
+}
+
+.date-row {
+  display: flex;
+  gap: 6px;
+}
+
+.date-row.invalid input:first-child {
+  border-color: var(--brand-2);
+}
+
+/* Solo el boton de calendario: la fecha se escribe y se lee en el campo de texto. */
+.date-pick {
+  flex: 0 0 44px;
+  color: transparent;
+  padding: 10px 8px;
+  width: 44px;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+button.choice-option {
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 400;
+  min-height: 34px;
+  padding: 6px 12px;
+}
+
+button.choice-option[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  font-weight: 600;
+}
+
+.field-card textarea {
+  min-height: 60px;
+  overflow: hidden;
+  resize: none;
+}
+
+.warnings {
+  background: #fffaf0;
+  border: 1px solid #f0d59a;
+  border-radius: 8px;
+  color: #6b4700;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 12px;
+  padding: 10px 12px;
+}
+
+.warnings ul,
+.pending-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.pending-list {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 14px;
+  max-height: 40vh;
+  overflow: auto;
+  text-align: left;
+}
+
+.fields-empty {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  padding: 22px;
+  text-align: center;
+}
+
+.actions {
+  flex-wrap: wrap;
+  margin: 12px 0 0;
+}
+
+.saved-note {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--brand-dark);
+  font-size: 12px;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+}
+
+.locked input,
+.locked textarea {
+  background: #f6f8fb;
+  color: var(--muted);
+  cursor: default;
+}
+
+.signature-block {
+  display: grid;
+  gap: 8px;
+}
+
+.signature-title {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.signature-preview {
+  align-items: center;
+  background: #fff;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  display: flex;
+  font-size: 12px;
+  height: 96px;
+  justify-content: center;
+  padding: 8px;
+}
+
+.signature-preview img {
+  max-height: 100%;
+  max-width: 100%;
+}
+
+.signature-actions {
+  margin: 0;
+}
+
+.file-button {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 9px 14px;
+}
+
+.file-button:hover {
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+.file-button input {
+  display: none;
+}
+
+.dropzone {
+  background: var(--soft);
+  border: 1.5px dashed #c5ccd8;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  display: grid;
+  font-size: 12px;
+  gap: 4px;
+  line-height: 1.45;
+  padding: 18px 16px;
+  text-align: center;
+  transition: background .15s, transform .15s var(--ease-out), border-color .15s;
+}
+
+.dropzone strong {
+  color: var(--brand-dark);
+  font-size: 13px;
+}
+
+body.dragging .dropzone {
+  background: #e3eef7;
+  border-color: var(--brand);
+  border-style: solid;
+  transform: scale(1.02);
+}
+
+.check {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.check input {
+  width: auto;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.download {
+  margin-top: 12px;
+  width: 100%;
+}
+
+iframe {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  height: clamp(420px, 82vh, 1000px);
+  width: 100%;
+}
+
+.topbar-actions {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+button.pill-button {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 7px 14px;
+}
+
+button.pill-button:hover:not(:disabled) {
+  background: var(--soft);
+}
+
+/* Misma forma de pastilla que el indicador de estado (.status). */
+button.exit-button,
+button.primary.danger {
+  background: #fff;
+  border: 1px solid #f0c9cf;
+  border-radius: 999px;
+  color: var(--brand-2);
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 7px 14px;
+}
+
+button.exit-button:hover:not(:disabled),
+button.primary.danger:hover:not(:disabled) {
+  background: var(--brand-2);
+  border-color: var(--brand-2);
+  color: #fff;
+}
+
+.overlay {
+  align-items: center;
+  background: rgba(20, 32, 51, .45);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 16px;
+  position: fixed;
+  z-index: 1100;
+}
+
+.overlay.solid {
+  background: #fff;
+}
+
+.overlay-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(16, 24, 40, .22);
+  max-width: 440px;
+  padding: 24px;
+  text-align: center;
+}
+
+.overlay.solid .overlay-card {
+  border: 0;
+}
+
+.overlay-card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+
+.overlay-logo {
+  margin-bottom: 14px;
+  width: 220px;
+}
+
+.overlay-actions {
+  justify-content: center;
+  margin: 0;
+}
+
+.processing {
+  align-items: center;
+  background: rgba(255, 255, 255, .92);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  inset: 0;
+  justify-content: center;
+  position: fixed;
+  z-index: 1000;
+}
+
+.processing-logo {
+  animation: logo-pulse 1.1s ease-in-out infinite;
+  height: auto;
+  max-width: 80vw;
+  width: 300px;
+}
+
+.processing-text {
+  color: var(--brand-dark);
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}
+
+@keyframes logo-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(14, 165, 233, 0));
+    opacity: .75;
+    transform: scale(.92);
+  }
+
+  50% {
+    filter: drop-shadow(0 0 22px rgba(14, 165, 233, .55));
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .processing-logo {
+    animation-duration: 3s;
+  }
+}
+
+@media (max-width: 1080px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .section-head {
+    flex-direction: column;
+  }
+
+  .fields,
+  .grid.two {
+    grid-template-columns: 1fr;
+  }
+
+  .row:not(.overlay-actions) {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- Navegacion entre modulos ---------- */
+
+.brand,
+.topbar-actions {
+  flex-shrink: 0;
+}
+
+.modulos-nav {
+  background: var(--soft);
+  border-radius: 999px;
+  display: flex;
+  flex: 0 1 auto;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 3px;
+  scrollbar-width: none;
+}
+
+.modulos-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.modulos-nav a {
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.modulos-nav a:hover {
+  color: var(--ink);
+}
+
+.modulos-nav a[aria-current="page"] {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .12);
+  color: var(--brand);
+}
+
+.modulos-nav .rotulo-breve {
+  display: none;
+}
+
+@media (max-width: 1500px) {
+  .modulos-nav .rotulo-largo {
+    display: none;
+  }
+
+  .modulos-nav .rotulo-breve {
+    display: inline;
+  }
+}
+
+/* Barra inferior de modulos: solo en telefono. */
+.tabbar {
+  display: none;
+}
+
+/* Cambio entre formulario y vista previa cuando no caben lado a lado. */
+.vista-switch {
+  display: none;
+}
+
+/* ---------- Tablet y telefono ---------- */
+
+/* Controles comodos para el dedo y sin el zoom automatico de iOS al enfocar. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  input[type="checkbox"] {
+    min-height: 0;
+  }
+
+  button,
+  .download,
+  .file-button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 1320px) {
+  .eyebrow {
+    display: none;
+  }
+
+  .status {
+    max-width: 20ch;
+  }
+}
+
+@media (max-width: 1180px) {
+  .vista-switch {
+    background: var(--soft);
+    border-radius: 999px;
+    display: flex;
+    gap: 2px;
+    margin: 12px 16px 0;
+    padding: 3px;
+  }
+
+  .vista-switch button {
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    color: var(--muted);
+    flex: 1;
+    min-height: 36px;
+  }
+
+  .vista-switch button[aria-selected="true"] {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .12);
+    color: var(--brand);
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --tabbar: 58px;
+  }
+
+  .topbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding-bottom: 8px;
+    padding-top: 8px;
+  }
+
+  .topbar .modulos-nav,
+  .eyebrow,
+  .solo-ancho {
+    display: none;
+  }
+
+  .brand {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    height: 28px;
+  }
+
+  h1 {
+    font-size: 16px;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .topbar-actions button {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 6px 11px;
+    white-space: nowrap;
+  }
+
+  /* El estado pasa a ser un aviso flotante que aparece al cambiar y se retira solo. */
+  .status {
+    overflow: visible;
+    white-space: normal;
+    background: var(--ink);
+    border: 0;
+    bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px) + 10px);
+    box-shadow: 0 8px 24px rgba(16, 24, 40, .25);
+    color: #fff;
+    left: 12px;
+    max-width: none;
+    opacity: 0;
+    padding: 10px 14px;
+    pointer-events: none;
+    position: fixed;
+    right: 12px;
+    text-align: center;
+    transform: translateY(8px);
+    transition: opacity .2s var(--ease-out), transform .2s var(--ease-out);
+    z-index: 950;
+  }
+
+  .status.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .layout {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .column {
+    gap: 12px;
+  }
+
+  .panel {
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .tabbar {
+    background: rgba(255, 255, 255, .94);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    backdrop-filter: saturate(180%) blur(14px);
+    border-top: 1px solid var(--line);
+    bottom: 0;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    left: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    position: fixed;
+    right: 0;
+    z-index: 940;
+  }
+
+  .tabbar a {
+    align-items: center;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    font-size: 9.5px;
+    font-weight: 600;
+    gap: 3px;
+    height: var(--tabbar);
+    justify-content: center;
+    text-decoration: none;
+  }
+
+  .tabbar svg {
+    fill: none;
+    height: 22px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+    width: 22px;
+  }
+
+  .tabbar a[aria-current="page"] {
+    color: var(--brand);
+  }
+
+  .overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .overlay-card {
+    border-radius: 18px 18px 0 0;
+    max-width: none;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+  }
+
+  .overlay-actions {
+    flex-direction: column-reverse;
+  }
+
+  .overlay-actions button {
+    width: 100%;
+  }
+}
+
+@media print {
+  .tabbar,
+  .vista-switch {
+    display: none !important;
+  }
+}
+
+/* ---------- Detalles de interaccion ---------- */
+
+/* Todo lo que se oprime responde al toque: se encoge apenas mientras esta presionado. */
+button:active:not(:disabled),
+.download:active,
+.modulos-nav a:active,
+.tabbar a:active {
+  transform: scale(.97);
+}
+
+.modulos-nav a,
+.tabbar a {
+  transition: background .15s, color .15s, transform .16s var(--ease-out);
+}
+
+/* Los dialogos no aparecen de golpe: entran con un fundido corto y la tarjeta crece desde casi su tamaño. */
+.overlay {
+  transition: opacity .2s var(--ease-out);
+}
+
+.overlay-card {
+  transition: opacity .2s var(--ease-out), transform .2s var(--ease-out);
+}
+
+@starting-style {
+  .overlay {
+    opacity: 0;
+  }
+
+  .overlay-card {
+    opacity: 0;
+    transform: scale(.96);
+  }
+}
+
+/* Con "reducir movimiento" se conservan los fundidos y se quita el desplazamiento. */
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled),
+  .download:active,
+  .modulos-nav a:active,
+  .tabbar a:active {
+    transform: none;
+  }
+
+  .overlay-card {
+    transition: opacity .2s ease;
+  }
+
+  @starting-style {
+    .overlay-card {
+      transform: none;
+    }
+  }
+
+  .status {
+    transform: none !important;
+  }
+}
+
+/* ---------- Informes: datos recordados de informes anteriores ---------- */
+
+.reuse-box {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+.reuse-box h3 {
+  font-size: 13px;
+  margin: 0 0 4px;
+}
+
+.reuse-box .row {
+  margin: 8px 0;
+}
+
+.field-chip.recordado {
+  background: #e6eef8;
+  color: #1d4f80;
+}
+
+.field-card.recordado {
+  border-left: 4px solid #7fa8d4;
+}
+
+.field-chip.expediente {
+  background: #e3f6ec;
+  color: #1c7a4f;
+}
+
+button.link-expediente {
+  align-self: flex-start;
+  background: transparent;
+  border: 0;
+  color: var(--brand-dark);
+  font-size: 11.5px;
+  font-weight: 600;
+  min-height: 0;
+  padding: 2px 0;
+  text-decoration: underline;
+}
+
+/* ---------- Informes: sugerencias de CIE-10 ---------- */
+
+.cie-sugerencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cie-sugerencias .field-hint {
+  flex: 1 0 100%;
+}
+
+button.cie-opcion {
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 400;
+  gap: 5px;
+  min-height: 0;
+  padding: 5px 11px;
+  text-align: left;
+}
+
+button.cie-opcion b {
+  font-weight: 700;
+}
+
+button.cie-opcion[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+/* ---------- Informes: origen del dato en la nota y revision antes de generar ---------- */
+
+.field-hint.fuente-nota {
+  border-left: 2px solid var(--line);
+  font-style: italic;
+  padding-left: 8px;
+}
+
+.hint.consulta-leida {
+  border-left: 3px solid var(--brand-2);
+  margin-top: 8px;
+  padding-left: 10px;
+}
+
+.field-hint.fuente-nota mark {
+  background: #fff3c4;
+  border-radius: 3px;
+  color: inherit;
+  font-style: normal;
+  padding: 0 2px;
+}
+
+.pending-list li.aviso-corregir button {
+  color: var(--brand-2);
+}
+
+.pending-list li button.link-expediente {
+  text-align: left;
+}
+
+/* ---------- Celular y tablet: nada se sale de la pantalla ---------- */
+/* Un control con texto largo (un select con el nombre del paciente y su esquema) no ensancha su panel. */
+select,
+input,
+textarea {
+  max-width: 100%;
+}
+
+.layout > *,
+.column,
+.column > *,
+.panel,
+.grid > *,
+.row > label {
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  .topbar-actions {
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Ocho modulos no caben parejos en un telefono: la barra se desliza con el dedo. */
+  .tabbar {
+    grid-auto-columns: minmax(86px, 1fr);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .tabbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Los controles miden al menos 16 px de letra: asi iOS no acerca la pantalla al tocarlos. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Dedo en vez de raton: blancos de toque comodos tambien en tablet. */
+@media (pointer: coarse) {
+  button,
+  select,
+  input:not([type="checkbox"]):not([type="radio"]),
+  .pill-button {
+    min-height: 40px;
+  }
+}
+
+.brand-logo {
+  max-width: 40vw;
+}
+
+/* ---------- Importar paciente ---------- */
+.import-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: min(86dvh, 720px);
+  max-width: 620px;
+  text-align: left;
+  width: 100%;
+}
+
+.import-card h2,
+.import-card .hint {
+  margin: 0;
+}
+
+.import-barra {
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.import-meses {
+  flex: 1;
+  min-width: 150px;
+}
+
+.import-lista {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+}
+
+.import-lista:empty {
+  display: none;
+}
+
+.import-fila {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  display: grid;
+  gap: 2px 10px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  margin: 0;
+  padding: 9px 12px;
+}
+
+.import-fila:last-child {
+  border-bottom: 0;
+}
+
+.import-fila input {
+  height: 18px;
+  min-height: 0;
+  width: 18px;
+}
+
+.import-nombre {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.import-detalle {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .import-fila {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .import-detalle {
+    grid-column: 2;
+  }
+}
+
+/* ---------- Bienvenida al entrar (nav.js) ---------- */
+
+/* tema.js pone .entrando en <html> antes del primer pintado: la pagina no asoma antes de la cortina. */
+:root.entrando body {
+  visibility: hidden;
+}
+
+.bienvenida {
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  justify-content: space-between;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  position: fixed;
+  transition: transform .7s var(--ease-in-out);
+  visibility: visible;
+  z-index: 10000;
+}
+
+/* Solo se mueve la cortina: el contenido de abajo no se escala ni se desenfoca. */
+.bienvenida.abierta {
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+.bienvenida-centro {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  text-align: center;
+}
+
+.bienvenida-logo {
+  animation: bienvenida-sube .6s var(--ease-out) both;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  height: 84px;
+  margin-bottom: 12px;
+  object-fit: contain;
+  padding: 10px;
+  width: 84px;
+}
+
+.bienvenida-marca {
+  animation: bienvenida-sube .6s var(--ease-out) .08s both;
+  color: var(--brand);
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  margin: 0;
+}
+
+.bienvenida-sub {
+  animation: bienvenida-sube .6s var(--ease-out) .14s both;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: .14em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.bienvenida-pie {
+  display: grid;
+  gap: 10px;
+  margin: 0 auto;
+  max-width: 420px;
+  width: 100%;
+}
+
+.bienvenida-estado {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Barra indeterminada: dice que algo carga sin fingir un porcentaje. */
+.bienvenida-pista {
+  background: var(--line);
+  border-radius: 2px;
+  height: 2px;
+  overflow: hidden;
+}
+
+.bienvenida-pista div {
+  animation: bienvenida-pista 1.1s var(--ease-in-out) infinite;
+  background: var(--brand);
+  height: 100%;
+  width: 40%;
+}
+
+@keyframes bienvenida-sube {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes bienvenida-pista {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bienvenida {
+    transition: opacity .2s linear;
+  }
+
+  .bienvenida.abierta {
+    opacity: 0;
+    transform: none;
+  }
+
+  .bienvenida-logo,
+  .bienvenida-marca,
+  .bienvenida-sub,
+  .bienvenida-pista div {
+    animation: none;
+  }
+}
+
+@media print {
+  .bienvenida {
+    display: none !important;
+  }
+
+  :root.entrando body {
+    visibility: visible;
+  }
+}
+
+/* ---------- Indicador de carga (nav.js) ---------- */
+
+/* Pastilla discreta abajo a la derecha: no tapa el trabajo ni recibe clics. */
+.cargando {
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px) + 18px);
+  box-shadow: 0 6px 20px rgba(16, 24, 40, .1);
+  color: var(--brand-dark);
+  display: flex;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 9px;
+  opacity: 0;
+  padding: 8px 14px 8px 10px;
+  pointer-events: none;
+  position: fixed;
+  right: 18px;
+  transform: translateY(6px) scale(.98);
+  transition: opacity .18s var(--ease-out), transform .18s var(--ease-out);
+  z-index: 960;
+}
+
+.cargando.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Aro fino: pista tenue y un arco del color de la marca. */
+.cargando-aro {
+  animation: cargando-gira .75s linear infinite;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  border-top-color: var(--brand);
+  box-sizing: border-box;
+  flex: none;
+  height: 16px;
+  width: 16px;
+}
+
+@keyframes cargando-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* En telefono, centrado y por encima del aviso de estado, que ocupa la orilla de abajo. */
+@media (max-width: 760px) {
+  .cargando {
+    bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px) + 64px);
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, 6px) scale(.98);
+  }
+
+  .cargando.visible {
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Con "reducir movimiento": el aro gira despacio y la pastilla solo aparece, sin desplazarse. */
+@media (prefers-reduced-motion: reduce) {
+  .cargando-aro {
+    animation-duration: 2.4s;
+  }
+
+  .cargando {
+    transition: opacity .12s linear;
+  }
+}
+
+@media print {
+  /* Nada de la interfaz sale en la hoja impresa: avisos, indicador de carga, menu de cuenta, estado. */
+  .cargando,
+  .avisos,
+  .cuenta-menu,
+  .status.estado-guardado {
+    display: none !important;
+  }
+}
+
+/* =====================================================================================================
+   DISEÑO DOCUMED (noviembre 2026): tipografia, encabezado, pestañas, menu de cuenta, avisos, controles y
+   transiciones. Va al final para ajustar lo anterior sin cambiar el funcionamiento de ningun modulo.
+   ===================================================================================================== */
+
+/* Inter, guardada en la app (funciona sin internet). Las hojas imprimibles siguen en Calibri (modulos.css). */
+@font-face {
+  font-display: swap;
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  src: url("/fuentes/inter-variable.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-display: swap;
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  src: url("/fuentes/inter-variable-ext.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --ink: #0f1b2a;
+  --muted: #627084;
+  --line: #e3e7ee;
+  --bg: #f4f6f9;
+  --soft: #eef2f6;
+  --brand: #0d4771;
+  --brand-dark: #0a3a5c;
+  --brand-claro: #e8f0f8;
+  --exito: #157a4a;
+  --peligro: #b42339;
+  --radius: 16px;
+  --radius-control: 10px;
+  --shadow: 0 1px 2px rgba(15, 27, 42, .04), 0 6px 20px rgba(15, 27, 42, .04);
+  --sombra-flotante: 0 12px 32px rgba(15, 27, 42, .14), 0 2px 6px rgba(15, 27, 42, .06);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  font-size: 14px;
+  letter-spacing: -.006em;
+}
+
+/* Numeros que se alinean en columna: fechas, dosis, signos, importes. */
+input,
+td,
+.status,
+.badge {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Escala de texto: pagina 22, seccion 15, texto 14, rotulos 12.5, ayudas 12.5. */
+h1 {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+
+h2 {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.012em;
+  margin-bottom: 16px;
+}
+
+label {
+  color: #4a5668;
+  font-size: 12.5px;
+  font-weight: 550;
+}
+
+.section-head p,
+.hint {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.panel {
+  padding: 22px;
+}
+
+/* ---------- Encabezado ---------- */
+
+.topbar {
+  background: rgba(255, 255, 255, .82);
+  gap: 12px 20px;
+  min-height: 60px;
+  padding-bottom: 8px;
+  padding-top: 8px;
+  view-transition-name: encabezado;
+}
+
+.brand {
+  flex-shrink: 0;
+}
+
+.marca-liga {
+  align-items: center;
+  border-radius: 10px;
+  color: var(--ink);
+  display: flex;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.marca {
+  flex: none;
+  height: 30px;
+  width: 30px;
+}
+
+.marca-hoja {
+  fill: var(--brand);
+}
+
+.marca-doblez {
+  fill: #7fb4e2;
+}
+
+.marca-pulso {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+
+.marca-punto {
+  fill: #b1d06d;
+}
+
+.marca-nombre {
+  font-size: 17px;
+  font-weight: 680;
+  letter-spacing: -.025em;
+}
+
+.eyebrow,
+.brand-logo {
+  display: none;
+}
+
+.topbar-actions {
+  gap: 8px;
+}
+
+/* El estado ya no es una pastilla: los mensajes salen como avisos (nav.js). Aqui solo queda, discreta, la
+   hora del ultimo guardado automatico. */
+.status.estado-guardado {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 12px;
+  opacity: 0;
+  padding: 0 4px;
+  transition: opacity .2s var(--ease-out);
+}
+
+.status.estado-guardado.visible {
+  opacity: 1;
+}
+
+/* ---------- Pestañas de modulos ---------- */
+
+.modulos-nav {
+  background: none;
+  border-radius: 0;
+  flex: 1 1 auto;
+  gap: 2px;
+  justify-content: safe center;
+  padding: 0;
+  scroll-behavior: smooth;
+}
+
+/* Orillas que se desvanecen cuando hay pestañas fuera de la vista. */
+.modulos-nav.mas-der {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+}
+
+.modulos-nav.mas-izq {
+  mask-image: linear-gradient(90deg, transparent, #000 40px);
+}
+
+.modulos-nav.mas-izq.mas-der {
+  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+
+.modulos-nav a {
+  align-items: center;
+  border-radius: 10px;
+  color: var(--muted);
+  display: flex;
+  font-size: 13px;
+  font-weight: 550;
+  gap: 7px;
+  padding: 9px 11px;
+  position: relative;
+  transition: color .15s ease, background-color .15s ease;
+}
+
+.modulos-nav a svg {
+  fill: none;
+  flex: none;
+  height: 17px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  width: 17px;
+}
+
+.modulos-nav a[aria-current="page"] {
+  background: var(--brand-claro);
+  box-shadow: none;
+  color: var(--brand);
+  font-weight: 650;
+  /* Al cambiar de modulo la pestaña resaltada se desliza hasta la nueva (transicion de pagina). */
+  view-transition-name: modulo-activo;
+}
+
+/* Indicador del modulo actual: una linea bajo la pestaña. */
+.modulos-nav a[aria-current="page"]::after {
+  background: var(--brand);
+  border-radius: 2px;
+  bottom: -9px;
+  content: "";
+  height: 2.5px;
+  left: 12px;
+  position: absolute;
+  right: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .modulos-nav a:hover:not([aria-current="page"]) {
+    background: var(--soft);
+    color: var(--ink);
+  }
+}
+
+/* Si los nombres no caben (nav.js), solo iconos; el nombre completo aparece al pasar el cursor. */
+.modulos-nav.compacta a:not([aria-current="page"]) span {
+  display: none;
+}
+
+/* ---------- Menu de cuenta ---------- */
+
+.cuenta {
+  position: relative;
+}
+
+.cuenta-boton {
+  background: var(--brand);
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  width: 36px;
+}
+
+.cuenta-boton:hover:not(:disabled) {
+  background: var(--brand-dark);
+  color: #fff;
+}
+
+.cuenta-iniciales {
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+
+.cuenta-menu {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--sombra-flotante);
+  display: grid;
+  gap: 2px;
+  min-width: 250px;
+  opacity: 0;
+  padding: 6px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  transform: scale(.96) translateY(-4px);
+  transform-origin: top right;
+  transition: opacity .16s var(--ease-out), transform .16s var(--ease-out);
+  z-index: 1000;
+}
+
+.cuenta-menu.abierto {
+  opacity: 1;
+  transform: none;
+}
+
+.cuenta-quien {
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 1px;
+  margin-bottom: 4px;
+  padding: 8px 10px 10px;
+}
+
+.cuenta-quien b {
+  font-size: 13.5px;
+}
+
+.cuenta-quien span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+button.cuenta-opcion {
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  color: var(--ink);
+  font-weight: 500;
+  gap: 10px;
+  justify-content: flex-start;
+  min-height: 38px;
+  padding: 8px 10px;
+  text-align: left;
+  width: 100%;
+}
+
+button.cuenta-opcion svg {
+  fill: none;
+  flex: none;
+  height: 17px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  width: 17px;
+}
+
+button.cuenta-opcion:hover:not(:disabled),
+button.cuenta-opcion:focus-visible {
+  background: var(--soft);
+  border-color: transparent;
+}
+
+button.cuenta-opcion.peligro {
+  color: var(--peligro);
+}
+
+/* ---------- Avisos ---------- */
+
+.avisos {
+  bottom: calc(var(--tabbar) + env(safe-area-inset-bottom, 0px) + 20px);
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+  position: fixed;
+  right: 20px;
+  width: min(380px, calc(100vw - 32px));
+  z-index: 1100;
+}
+
+.aviso {
+  align-items: start;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--sombra-flotante);
+  color: var(--ink);
+  display: grid;
+  gap: 10px;
+  grid-template-columns: auto 1fr auto;
+  padding: 12px 10px 12px 14px;
+  pointer-events: auto;
+  transition: opacity .16s var(--ease-out), transform .16s var(--ease-out);
+}
+
+@starting-style {
+  .aviso {
+    opacity: 0;
+    transform: translateY(10px) scale(.98);
+  }
+}
+
+.aviso.saliendo {
+  opacity: 0;
+  transform: translateY(6px) scale(.98);
+}
+
+.aviso-punto {
+  background: var(--muted);
+  border-radius: 50%;
+  height: 8px;
+  margin-top: 6px;
+  width: 8px;
+}
+
+.aviso-exito .aviso-punto {
+  background: #1f9d60;
+  box-shadow: 0 0 0 4px rgba(31, 157, 96, .14);
+}
+
+.aviso-error {
+  border-color: #f0c9cf;
+}
+
+.aviso-error .aviso-punto {
+  background: var(--peligro);
+  box-shadow: 0 0 0 4px rgba(180, 35, 57, .12);
+}
+
+.aviso-info .aviso-punto {
+  background: var(--brand);
+  box-shadow: 0 0 0 4px rgba(13, 71, 113, .12);
+}
+
+.aviso-cuerpo p {
+  font-size: 13.5px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.aviso-cuerpo details {
+  margin-top: 6px;
+}
+
+.aviso-cuerpo summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.aviso-cuerpo code {
+  color: var(--muted);
+  display: block;
+  font-size: 11.5px;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+button.aviso-cerrar {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 18px;
+  height: 26px;
+  line-height: 1;
+  min-height: 26px;
+  padding: 0;
+  width: 26px;
+}
+
+/* ---------- Zona de archivo ---------- */
+
+.archivo-oculto {
+  clip: rect(0 0 0 0);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.zona-archivo {
+  align-items: center;
+  background: var(--soft);
+  border: 1.5px dashed #c8d1dd;
+  border-radius: 12px;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 12px 10px 14px;
+  position: relative;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.zona-archivo > svg {
+  fill: none;
+  flex: none;
+  height: 20px;
+  stroke: var(--brand);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 20px;
+}
+
+.zona-texto {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.zona-texto b {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zona-texto span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.zona-archivo.encima,
+.zona-archivo:focus-within {
+  background: var(--brand-claro);
+  border-color: var(--brand);
+}
+
+.zona-archivo.con-archivo {
+  background: var(--panel);
+  border-style: solid;
+}
+
+button.zona-quitar {
+  font-size: 12px;
+  min-height: 30px;
+  padding: 4px 10px;
+}
+
+/* ---------- Botones: principal, secundario y discreto ---------- */
+
+button,
+.download {
+  border-radius: var(--radius-control);
+  font-weight: 600;
+}
+
+button.primary {
+  box-shadow: 0 1px 2px rgba(13, 71, 113, .25), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+/* El principal deshabilitado conserva su color (se entiende que es el siguiente paso), solo mas tenue. */
+button.primary:disabled {
+  opacity: .42;
+}
+
+button.link-button {
+  background: none;
+  border-color: transparent;
+}
+
+/* Respuesta al presionar: todo lo que se toca se hunde un poco. */
+button:active:not(:disabled),
+.download:active,
+.modulos-nav a:active,
+.tabbar a:active,
+.zona-archivo:active {
+  transform: scale(.97);
+}
+
+/* Foco visible solo con teclado: anillo claro, nunca al hacer clic con el raton. */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(13, 71, 113, .14);
+}
+
+/* Efectos al pasar el cursor solo con raton (en tablet un toque no debe dejar el boton "encendido"). */
+@media (hover: none) {
+  button:hover:not(:disabled),
+  .download:hover {
+    background: inherit;
+    border-color: var(--line);
+  }
+
+  button.primary:hover:not(:disabled) {
+    background: var(--brand);
+    border-color: var(--brand);
+  }
+}
+
+/* ---------- Ayudas breves ---------- */
+
+.hint.ayuda-breve:not(.ayuda-abierta) {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+button.ayuda-mas {
+  background: none;
+  border: 0;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  justify-self: start;
+  min-height: 0;
+  padding: 2px 0;
+}
+
+button.ayuda-mas:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+
+/* ---------- Transicion entre modulos ---------- */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: .18s;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-group(modulo-activo) {
+  animation-duration: .22s;
+  animation-timing-function: var(--ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  .cuenta-menu,
+  .aviso {
+    transition: opacity .12s linear;
+    transform: none !important;
+  }
+
+  button:active:not(:disabled),
+  .download:active,
+  .modulos-nav a:active,
+  .tabbar a:active,
+  .zona-archivo:active {
+    transform: none;
+  }
+}
+
+/* ---------- Bienvenida con el simbolo ---------- */
+
+.bienvenida-logo {
+  background: none;
+  box-shadow: none;
+  display: block;
+  height: 72px;
+  padding: 0;
+  width: 72px;
+}
+
+.bienvenida-logo svg {
+  height: 100%;
+  width: 100%;
+}
+
+/* ---------- Tablet y telefono ---------- */
+
+/* Nada se sale a lo ancho de la pantalla. */
+html,
+body {
+  overflow-x: clip;
+}
+
+.panel,
+.column,
+.layout > * {
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    min-height: 54px;
+  }
+
+  .marca-nombre {
+    font-size: 16px;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* El estado del guardado no cabe en la barra: en telefono solo se ven los avisos. */
+  .status.estado-guardado {
+    display: none;
+  }
+
+  .avisos {
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  /* Barra inferior: se desliza si los modulos no caben; el actual resaltado. */
+  .tabbar {
+    grid-auto-columns: minmax(86px, 1fr);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabbar a {
+    font-size: 10px;
+    position: relative;
+  }
+
+  .tabbar a[aria-current="page"] {
+    color: var(--brand);
+  }
+
+  .tabbar a[aria-current="page"]::before {
+    background: var(--brand);
+    border-radius: 0 0 3px 3px;
+    content: "";
+    height: 3px;
+    left: 22%;
+    position: absolute;
+    right: 22%;
+    top: 0;
+  }
+
+  /* Zonas tactiles comodas. */
+  button.cuenta-opcion {
+    min-height: 44px;
+  }
+}
+
+/* El simbolo en las pantallas de "Procesando" y de salida (antes una ilustracion ancha). */
+.overlay-logo {
+  height: 72px;
+  width: 72px;
+}
+
+.processing-logo {
+  height: 88px;
+  width: 88px;
+}
+
+/* El estado solo se ve cuando muestra la hora del ultimo guardado automatico (nunca un "Listo" tenue). */
+.status.estado-guardado:not(.visible) {
+  visibility: hidden;
+}

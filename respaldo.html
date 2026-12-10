@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <script src="/registrar-sw.js"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="DocuMed" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icono-180.png" />
+    <title>DocuMed - Respaldo</title>
+    <link rel="icon" type="image/svg+xml" href="/marca.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/modulos.css" />
+    <link rel="stylesheet" href="/tema.css" />
+    <script src="/tema.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="/marca.svg" alt="DocuMed" />
+        <div>
+          <p class="eyebrow">Datos</p>
+          <h1>DocuMed</h1>
+        </div>
+      </div>
+      <nav class="modulos-nav" aria-label="Módulos"></nav>
+      <div class="topbar-actions">
+        <div class="status" id="status">Listo</div>
+      </div>
+    </header>
+
+    <main class="inventario respaldo">
+      <section class="panel">
+        <h2>Exportar respaldo cifrado</h2>
+        <p class="hint">Crea un archivo .documed protegido con contraseña. Puedes guardarlo en Google Drive y abrirlo en la Mac o en el iPad con «Importar». Sin la contraseña nadie puede leerlo, ni tú: guárdala en un lugar seguro.</p>
+        <fieldset class="respaldo-que">
+          <legend>¿Qué incluye?</legend>
+          <label class="check"><input type="radio" name="alcance" value="sin" checked /> Solo médicos (membrete y firma) y esquemas de tratamiento, <b>sin pacientes</b></label>
+          <label class="check"><input type="radio" name="alcance" value="todo" /> Todo: también pacientes, indicaciones, bitácoras, consentimientos, cotizaciones y resúmenes (sin los PDF generados)</label>
+        </fieldset>
+        <div class="grid two">
+          <label>Contraseña (mínimo 8 caracteres)<input id="claveExportar" type="password" autocomplete="new-password" data-sin-dictado /></label>
+          <label>Repite la contraseña<input id="claveExportar2" type="password" autocomplete="new-password" data-sin-dictado /></label>
+        </div>
+        <div class="row"><button type="button" class="primary" id="exportar">Exportar</button></div>
+      </section>
+
+      <section class="panel">
+        <h2>Importar respaldo</h2>
+        <p class="hint">Agrega a este equipo lo que trae el archivo. Si un registro ya existe (mismo documento), se reemplaza con el del respaldo; lo demás no se toca.</p>
+        <div class="grid two">
+          <label>Archivo .documed<input id="archivoImportar" type="file" accept=".documed,application/json" /></label>
+          <label>Contraseña<input id="claveImportar" type="password" autocomplete="current-password" data-sin-dictado /></label>
+        </div>
+        <div class="row"><button type="button" class="primary" id="importar">Importar</button></div>
+        <p id="resultado" class="hint" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script src="/nav.js"></script>
+    <script src="/comun.js"></script>
+    <script src="/respaldo.js"></script>
+  </body>
+</html>

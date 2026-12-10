@@ -1,0 +1,1990 @@
+/* Estilos de los modulos de documentos (Indicaciones medicas y los que sigan). */
+
+.modulo-layout {
+  grid-template-columns: minmax(360px, 520px) minmax(0, 1fr);
+}
+
+/* La columna de la vista previa ocupa todo el alto de la fila para que la hoja se quede fija al desplazar el formulario. */
+.modulo-layout .column.main {
+  align-content: start;
+  align-self: stretch;
+  /* Sin esto la columna crece al ancho de la hoja (8.5 in) y la vista previa se sale de la pantalla. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+details > summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.membrete-form {
+  margin-top: 12px;
+}
+
+/* ---------- Grupos de indicaciones ---------- */
+
+.grupo {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 12px;
+  padding: 12px;
+}
+
+.grupo-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.grupo-head input[type="text"] {
+  flex: 1 1 180px;
+  font-weight: 700;
+}
+
+.grupo-head .check {
+  margin: 0;
+}
+
+.med {
+  background: var(--soft);
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-bottom: 8px;
+  padding: 10px;
+}
+
+/* Dato que no venia en las indicaciones: se marca para escribirlo o confirmarlo. */
+.med input.falta {
+  background: #fffaf0;
+  border-color: #e0a526;
+}
+
+.aviso-faltan {
+  background: #fffaf0;
+  border: 1px solid #f0d59a;
+  border-radius: 8px;
+  color: #6b4700;
+  font-size: 12px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+}
+
+.med label {
+  font-size: 11px;
+  grid-column: span 2;
+}
+
+.med label.c3 {
+  grid-column: span 3;
+}
+
+.med label.c6 {
+  grid-column: 1 / -1;
+}
+
+.med input,
+.med select {
+  padding: 8px;
+}
+
+.med .med-actions {
+  align-items: center;
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+}
+
+.med .med-texto {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+button.link-button {
+  border: 0;
+  color: var(--brand-2);
+  font-size: 12px;
+  min-height: 0;
+  padding: 4px 6px;
+}
+
+/* ---------- Calendario (formulario) ---------- */
+
+.cal-rows {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.cal-row {
+  align-items: center;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 84px 150px minmax(0, 1fr);
+}
+
+.cal-row .cal-ciclo {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cal-row input {
+  padding: 8px;
+}
+
+.cal-row .cal-aviso {
+  color: var(--brand-2);
+  font-size: 11px;
+  grid-column: 2 / -1;
+}
+
+/* Minicalendario de los dias de aplicacion del ciclo */
+.mini-cal-box {
+  margin-top: 12px;
+}
+
+.mini-cal-titulo {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+
+.mini-cal {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 52px));
+  margin-top: 6px;
+}
+
+.mini-cal .mc-semana {
+  color: var(--muted, #6b7280);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mini-cal .mc-dia {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--line, #d1d5db);
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.1;
+  min-height: 44px;
+  padding: 4px 2px;
+}
+
+.mini-cal .mc-dia b {
+  font-size: 13px;
+}
+
+.mini-cal .mc-dia small {
+  font-size: 9.5px;
+  opacity: 0.75;
+}
+
+.mini-cal .mc-dia.fin-semana {
+  background: rgba(127, 127, 127, 0.08);
+}
+
+.mini-cal .mc-dia.elegido {
+  background: var(--brand, #14466f);
+  border-color: var(--brand, #14466f);
+  color: var(--panel, #fff);
+}
+
+.mini-cal .mc-dia:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.mini-cal .mc-dia:not(:disabled):hover {
+  border-color: var(--brand, #14466f);
+}
+
+.mini-cal-texto {
+  color: var(--brand-2);
+  font-size: 12px;
+  margin: 6px 0 0;
+}
+
+/* ---------- Hoja (vista previa e impresion) ---------- */
+
+.preview-doc {
+  position: sticky;
+  top: 76px;
+}
+
+.hoja-marco {
+  background: #eef1f4;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  max-height: calc(100vh - 190px);
+  overflow: auto;
+  padding: 16px;
+  scrollbar-gutter: stable;
+}
+
+/* Calibri va incluida en static/fuentes: asi la hoja sale igual en pantalla, impresa y en el PDF aunque la Mac no la tenga instalada. */
+@font-face {
+  font-family: "Calibri";
+  src: local("Calibri"), url("/fuentes/calibri.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Calibri";
+  font-weight: 700;
+  src: local("Calibri Bold"), local("Calibri-Bold"), url("/fuentes/calibri-negrita.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Calibri";
+  font-style: italic;
+  src: local("Calibri Italic"), local("Calibri-Italic"), url("/fuentes/calibri-cursiva.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Calibri";
+  font-style: italic;
+  font-weight: 700;
+  src: local("Calibri Bold Italic"), local("Calibri-BoldItalic"), url("/fuentes/calibri-negrita-cursiva.ttf") format("truetype");
+}
+
+/* Carlito (licencia OFL, mismas medidas que Calibri): la usa DocuMed portatil (iPad), que no puede llevar Calibri. */
+@font-face {
+  font-family: "Carlito";
+  src: url("/fuentes/carlito.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Carlito";
+  font-weight: 700;
+  src: url("/fuentes/carlito-negrita.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Carlito";
+  font-style: italic;
+  src: url("/fuentes/carlito-cursiva.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Carlito";
+  font-style: italic;
+  font-weight: 700;
+  src: url("/fuentes/carlito-negrita-cursiva.ttf") format("truetype");
+}
+
+/* Tipografia de los documentos: Calibri 10, interlineado sencillo (1.22 es el renglon sencillo de Calibri) y texto justificado. */
+.hoja {
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(20, 32, 51, .15);
+  color: #000;
+  display: flex;
+  flex-direction: column;
+  font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif;
+  font-size: 10pt;
+  hyphens: manual;
+  line-height: 1.22;
+  margin: 0 auto;
+  min-height: 11in;
+  padding: 0.5in 1in 0.45in;
+  width: 8.5in;
+}
+
+.hoja p {
+  margin: 0;
+}
+
+/* Parrafos y listas de texto corrido: justificados a ambos margenes. */
+.hoja .resumen,
+.hoja .justo,
+.hoja .datos span,
+.hoja .pares span,
+.hoja ul.secuencia li,
+.hoja ol.indicaciones li,
+.hoja ul.consideraciones li,
+.consentimiento .c-texto,
+.consentimiento ol.c-riesgos li {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.hoja .membrete {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.hoja .membrete img {
+  height: 0.95in;
+  object-fit: contain;
+  width: 0.95in;
+}
+
+.hoja .membrete-texto {
+  flex: 1;
+  text-align: center;
+}
+
+.hoja .membrete-texto .m-nombre {
+  font-size: 12pt;
+}
+
+.hoja .membrete-texto .m-titulo {
+  color: #1f4e9c;
+  font-size: 9.5pt;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.hoja .membrete-texto .m-linea {
+  color: #666;
+  font-size: 7pt;
+  line-height: 1.3;
+}
+
+.hoja .membrete-texto .m-linea.fuerte {
+  color: #333;
+  font-size: 7.5pt;
+  font-weight: 700;
+}
+
+.hoja .datos {
+  display: grid;
+  gap: 2px 12px;
+  grid-template-columns: minmax(1.1in, max-content) minmax(0, 1fr) auto;
+}
+
+.hoja .datos b {
+  font-weight: 700;
+}
+
+.hoja .lugar {
+  margin: 14px 0 2px;
+  text-align: right;
+}
+
+.hoja h3 {
+  font-size: 10pt;
+  font-weight: 700;
+  margin: 14px 0 0;
+}
+
+.hoja h3.titulo {
+  margin-top: 2px;
+}
+
+.hoja .resumen {
+  margin-top: 14px;
+}
+
+.hoja ul.secuencia {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.3in;
+}
+
+.hoja ul.secuencia li {
+  padding-left: 0.3in;
+  position: relative;
+}
+
+.hoja ul.secuencia li::before {
+  content: "-";
+  left: 0;
+  position: absolute;
+}
+
+.hoja .soma {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4in;
+  margin-top: 16px;
+}
+
+.hoja .pares {
+  display: grid;
+  gap: 0 12px;
+  grid-template-columns: 2.3in minmax(0, 1fr);
+}
+
+.hoja ol.indicaciones {
+  margin: 0;
+  padding-left: 0.6in;
+}
+
+.hoja ol.indicaciones ol {
+  list-style: lower-alpha;
+  padding-left: 0.55in;
+}
+
+.hoja table.calendario {
+  border-collapse: collapse;
+  margin-top: 12px;
+  width: 100%;
+}
+
+.hoja table.calendario th {
+  border-bottom: 2px solid #9dc3e6;
+  font-weight: 700;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.hoja table.calendario td {
+  border-bottom: 1px solid #9dc3e6;
+  border-left: 1px solid #9dc3e6;
+  padding: 4px 8px;
+}
+
+.hoja table.calendario td:first-child {
+  border-left: 0;
+  font-weight: 700;
+}
+
+.hoja table.calendario tbody tr:nth-child(odd) td {
+  background: #deeaf6;
+}
+
+.hoja .firma {
+  margin-top: 6px;
+  break-inside: avoid;
+}
+
+.hoja .firma img {
+  display: block;
+  height: 0.75in;
+  margin-bottom: -0.22in;
+  max-width: 2.4in;
+  object-fit: contain;
+  object-position: left bottom;
+}
+
+.hoja .firma .sin-firma {
+  height: 0.5in;
+}
+
+.hoja .pie {
+  align-items: flex-end;
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.hoja .pie img {
+  height: 0.6in;
+}
+
+.hoja .pie-texto {
+  color: #666;
+  font-size: 7.5pt;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.hoja .pie-texto .p-titulo {
+  color: #1f4e9c;
+  font-weight: 700;
+}
+
+.hoja .vacio {
+  color: #b00020;
+  font-style: italic;
+}
+
+/* ---------- Cotizaciones ---------- */
+
+hr.separador {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 14px 0;
+}
+
+.grid.three .c2 {
+  grid-column: span 2;
+}
+
+.totales {
+  border-top: 2px solid var(--brand);
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+  padding-top: 10px;
+}
+
+.totales div {
+  display: flex;
+  font-size: 14px;
+  justify-content: space-between;
+}
+
+.catalogo {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.catalogo-fila {
+  align-items: center;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.6fr) 74px 90px auto;
+}
+
+.catalogo-fila input {
+  padding: 8px;
+}
+
+/* Hoja de cotizacion compacta: menos espacio en blanco (sin cambiar tamaños de letra) para que la tabla conserve letra legible en una pagina. */
+.hoja.cot-hoja {
+  padding: 0.3in 1in 0.25in;
+}
+
+.hoja.cot-hoja .membrete {
+  margin-bottom: 6px;
+}
+
+.hoja.cot-hoja .membrete img {
+  height: 0.8in;
+  width: 0.8in;
+}
+
+.hoja.cot-hoja .membrete-texto .m-titulo {
+  margin-bottom: 4px;
+}
+
+.hoja.cot-hoja .lugar {
+  margin: 4px 0 0;
+}
+
+.hoja.cot-hoja h3,
+.hoja.cot-hoja h3.centro {
+  margin-top: 6px;
+}
+
+.hoja.cot-hoja .resumen,
+.hoja.cot-hoja table.cotizacion {
+  margin-top: 6px;
+}
+
+.hoja.cot-hoja .cot-totales {
+  margin: 6px 0;
+}
+
+.hoja.cot-hoja .cot-firma {
+  margin-top: 6px;
+}
+
+.hoja.cot-hoja .firma img {
+  height: 0.6in;
+}
+
+.hoja.cot-hoja .firma .sin-firma {
+  height: 0.32in;
+}
+
+.hoja.cot-hoja .pie {
+  padding-top: 6px;
+}
+
+.hoja.cot-hoja .pie img {
+  height: 0.5in;
+}
+
+.hoja h3.centro {
+  margin: 14px 0 0;
+  text-align: center;
+}
+
+.hoja .justo {
+  text-align: justify;
+}
+
+.hoja .cot-datos {
+  grid-template-columns: 1.7in minmax(0, 1fr);
+}
+
+/* La letra y el relleno de la tabla se reducen solos (cotizacion.js) para que la cotizacion quepa en una pagina. */
+.hoja table.cotizacion {
+  border-collapse: collapse;
+  font-size: var(--cot-letra, 10pt);
+  margin-top: 12px;
+  width: 100%;
+}
+
+.hoja table.cotizacion th,
+.hoja table.cotizacion td {
+  border: 1px solid #7f7f7f;
+  padding: calc(4px * var(--cot-relleno, 1)) calc(7px * var(--cot-relleno, 1));
+  text-align: left;
+  vertical-align: top;
+}
+
+.hoja table.cotizacion th {
+  background: #deeaf6;
+  font-weight: 700;
+}
+
+.hoja table.cotizacion td:first-child {
+  width: 26%;
+}
+
+.hoja table.cotizacion td.precio {
+  text-align: right;
+  white-space: nowrap;
+  width: 22%;
+}
+
+.hoja table.cotizacion tr {
+  break-inside: avoid;
+}
+
+.hoja .cot-totales {
+  margin: 12px 0;
+}
+
+.hoja .cot-totales p {
+  display: flex;
+  font-weight: 700;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.hoja ul.consideraciones {
+  margin: 0;
+  padding-left: 0.3in;
+}
+
+/* "Consideraciones" de la cotizacion (titulo y lista) va en letra chica. */
+.hoja h3.consideraciones-titulo,
+.hoja ul.consideraciones li {
+  font-size: 7.5pt;
+}
+
+.hoja .cot-firma {
+  break-inside: avoid;
+  margin-top: 26px;
+  text-align: center;
+}
+
+.hoja .cot-firma .firma img {
+  margin: 0 auto -0.22in;
+  object-position: center bottom;
+}
+
+.hoja .cot-firma .firma p:first-of-type {
+  border-top: 1px solid #000;
+  display: inline-block;
+  min-width: 2.6in;
+  padding-top: 2px;
+}
+
+/* ---------- Consentimiento informado ---------- */
+
+.hoja.consentimiento {
+  padding: 0.4in 1in 0.3in;
+}
+
+.consentimiento .c-titulo {
+  color: #a6a6a6;
+  font-size: 11.5pt;
+  margin: 18px 0 12px;
+  text-align: center;
+}
+
+.consentimiento .relleno {
+  border-bottom: 1px solid #000;
+  display: inline-block;
+  min-height: 1.15em;
+  min-width: 0.9in;
+  padding: 0 4px;
+  vertical-align: bottom;
+}
+
+.consentimiento .relleno.largo {
+  font-weight: 700;
+  min-width: 2.6in;
+}
+
+.consentimiento .relleno.punteada {
+  border-bottom-style: dashed;
+  min-width: 1.5in;
+}
+
+.consentimiento .c-fecha {
+  align-items: flex-start;
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.consentimiento .c-fecha-parte {
+  display: grid;
+  justify-items: center;
+}
+
+.consentimiento .c-fecha-parte .relleno {
+  min-width: 0.55in;
+  text-align: center;
+}
+
+.consentimiento .c-fecha-parte small {
+  font-size: 8pt;
+}
+
+.consentimiento .c-renglon {
+  align-items: flex-end;
+  display: flex;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.consentimiento .c-renglon span {
+  white-space: nowrap;
+}
+
+.consentimiento .c-renglon .relleno {
+  overflow: hidden;
+}
+
+.consentimiento .relleno.crece {
+  flex: 1;
+}
+
+.consentimiento .relleno.medio {
+  flex: 0 1 1.15in;
+  min-width: 0.8in;
+}
+
+.consentimiento .c-medico {
+  color: #1f3f8f;
+}
+
+.consentimiento .c-legal {
+  font-size: 8pt;
+  margin-top: 14px;
+  text-align: justify;
+}
+
+.consentimiento .c-yo {
+  margin-top: 14px;
+  text-align: justify;
+}
+
+.consentimiento .c-texto {
+  margin-top: 11px;
+}
+
+.consentimiento .membrete {
+  margin-bottom: 8px;
+}
+
+.consentimiento .c-pie {
+  padding-top: 8px;
+}
+
+.consentimiento ol.c-riesgos {
+  list-style: lower-alpha;
+  margin: 2px 0 0;
+  padding-left: 0.65in;
+}
+
+.consentimiento ol.c-riesgos li {
+  padding-left: 0.1in;
+}
+
+.consentimiento ol.c-riesgos li::marker {
+  content: counter(list-item, lower-alpha) ")";
+}
+
+.consentimiento .c-firmas {
+  break-inside: avoid;
+  display: grid;
+  gap: 0.5in 0.7in;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 0.5in;
+}
+
+.consentimiento .c-firmas > div {
+  position: relative;
+}
+
+.consentimiento .c-raya {
+  border-top: 1px solid #000;
+  margin-bottom: 3px;
+}
+
+.consentimiento .c-firma-img {
+  bottom: calc(100% - 0.12in);
+  height: 0.7in;
+  left: 0.2in;
+  max-width: 2.2in;
+  object-fit: contain;
+  object-position: left bottom;
+  position: absolute;
+}
+
+.consentimiento .c-pie {
+  align-items: center;
+}
+
+.consentimiento .c-pie img {
+  height: 0.48in;
+}
+
+/* Nombre del medico bajo su firma: siempre en un solo renglon. */
+.consentimiento .c-una-linea {
+  white-space: nowrap;
+}
+
+.consentimiento .c-constancia {
+  color: #444;
+  font-size: 7.4pt;
+}
+
+/* Estado de las firmas electronicas (formulario) */
+.firmas-estado {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.firma-fila {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+
+.firma-fila > div {
+  display: grid;
+  flex: 1 1 200px;
+  font-size: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.firma-fila > div span {
+  color: var(--muted);
+}
+
+.sello {
+  border-radius: 999px;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+}
+
+.sello.llena {
+  background: #e3f6ec;
+  color: #1c7a4f;
+}
+
+.sello.pendiente {
+  background: #fff3d6;
+  color: #8a5a00;
+}
+
+/* ---------- Bitacora de tratamiento (hoja membretada UMO) ---------- */
+
+.hoja.bitacora {
+  --umo-azul: #0d4771;
+  --umo-celeste: #7fb4e2;
+  --umo-verde: #b1d06d;
+  font-size: 8.5pt;
+  line-height: 1.2;
+  padding: 0.3in 0.5in 0.35in;
+  position: relative;
+}
+
+.hoja.bitacora + .hoja.bitacora {
+  margin-top: 16px;
+}
+
+/* Figuras de la hoja membretada: esquina superior derecha y, en la segunda hoja, la inferior. */
+.bitacora .umo-figura {
+  position: absolute;
+  right: 0.3in;
+  top: 0.25in;
+  width: 0.72in;
+}
+
+.bitacora .umo-figura-pie {
+  bottom: 0;
+  position: absolute;
+  right: 0.3in;
+  width: 0.72in;
+}
+
+.bitacora .umo-cabecera {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+  min-height: 0.74in;
+  padding-right: 0.9in;
+}
+
+.bitacora .umo-logo {
+  height: 0.72in;
+}
+
+.bitacora .umo-titulo {
+  flex: 1;
+  text-align: center;
+}
+
+.bitacora .b-titulo {
+  color: var(--umo-azul);
+  font-size: 13pt;
+  letter-spacing: .02em;
+  margin: 0;
+}
+
+.bitacora .b-sub {
+  color: #333;
+}
+
+.bitacora .umo-linea {
+  border-top: 2px solid var(--umo-verde);
+  color: var(--umo-azul);
+  display: flex;
+  font-size: 7.2pt;
+  gap: 12px;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding-top: 3px;
+}
+
+.bitacora .umo-linea span:last-child {
+  color: #000;
+  font-size: 8.5pt;
+  white-space: nowrap;
+}
+
+.bitacora .umo-pie {
+  border-top: 2px solid var(--umo-verde);
+  bottom: 0.3in;
+  color: var(--umo-azul);
+  font-size: 7.2pt;
+  left: 0.5in;
+  padding-top: 3px;
+  position: absolute;
+  right: 1.25in;
+}
+
+.bitacora .b-tabla {
+  border-collapse: collapse;
+  margin-top: 5px;
+  width: 100%;
+}
+
+.bitacora .b-tabla th,
+.bitacora .b-tabla td {
+  border: 1px solid #555;
+  height: 0.2in;
+  padding: 1px 4px;
+  text-align: center;
+}
+
+.bitacora .b-tabla th {
+  background: #e9f1f9;
+  color: var(--umo-azul);
+  font-weight: 700;
+}
+
+.bitacora .b-tabla .izq,
+.bitacora .b-datos td,
+.bitacora .b-medico td {
+  text-align: left;
+}
+
+.bitacora .b-datos th,
+.bitacora .b-medico th {
+  text-align: left;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.bitacora .b-tabla td.ancho {
+  width: 46%;
+}
+
+/* Textos en cajas del alto de su celda: los largos reducen la letra (bitacora.js, ajustarTextos), no crecen. */
+.bitacora .ajusta {
+  max-height: 0.16in;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.bitacora .ajusta.l2 {
+  max-height: 0.27in;
+}
+
+.bitacora .ajusta.l3 {
+  max-height: 0.36in;
+}
+
+.bitacora .ajusta.l5 {
+  max-height: 0.58in;
+}
+
+/* Medicion de la hoja oculta (bitacora.js, ajustarTextos): presente pero invisible y fuera de pantalla. */
+body.midiendo-hoja .modulo-layout .column.main {
+  display: block !important;
+  left: -10000px;
+  position: absolute !important;
+  top: 0;
+  visibility: hidden;
+  width: 9in;
+}
+
+/* Hoja de un dia: su fecha de aplicacion y las dosis que tocan ese dia, en negritas rojo oscuro. */
+.bitacora .umo-linea span.b-hoy,
+.bitacora .b-tabla th.b-hoy,
+.bitacora .b-tabla td.b-hoy {
+  color: #8b0000;
+  font-weight: 700;
+}
+
+.bitacora .b-meds td.izq {
+  width: 24%;
+}
+
+.bitacora .b-meds .b-dia {
+  width: 7.5%;
+}
+
+.bitacora .b-medico .b-firma {
+  padding: 0 4px;
+  width: 22%;
+}
+
+/* Firma guardada del medico: cabe en su casilla sin cambiar el alto del renglon. */
+.bitacora .b-medico .b-firma img {
+  display: block;
+  height: 0.34in;
+  margin: -0.07in auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.bitacora .b-firma-final img {
+  display: block;
+  height: 0.7in;
+  margin: 0 auto -0.2in;
+  max-width: 2.4in;
+  object-fit: contain;
+}
+
+.bitacora .b-banda {
+  background: var(--umo-azul);
+  color: #fff;
+  font-size: 8.5pt;
+  margin: 7px 0 0;
+  padding: 2px 6px;
+  text-align: center;
+}
+
+.bitacora .b-verificadores td {
+  height: 0.42in;
+  width: 33.33%;
+}
+
+/* Firma del paciente: espacio libre arriba y su nombre ya escrito bajo una linea para firmar. */
+.bitacora .b-verificadores .b-sobrelinea {
+  border-top: 1px solid #333;
+  color: #111;
+  display: inline-block;
+  font-size: 7.5pt;
+  min-width: 75%;
+  padding-top: 1px;
+}
+
+.bitacora .b-verificadores td.b-nota {
+  border-top: 0;
+  color: #555;
+  font-size: 7pt;
+  height: auto;
+}
+
+.bitacora .b-signos {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+}
+
+.bitacora .b-grafica {
+  flex: 1;
+}
+
+.bitacora .b-grafica th,
+.bitacora .b-grafica td {
+  height: 0.158in;
+}
+
+.bitacora .b-verificadores td.b-enfermero {
+  height: auto;
+  text-align: left;
+}
+
+/* Signos capturados: grafica impresa y tabla de valores en lugar de la cuadricula en blanco. */
+.bitacora .b-captura {
+  flex: 1;
+  min-width: 0;
+}
+
+.bitacora .b-curvas .grafica-signos {
+  margin: 0 0 2px;
+}
+
+.bitacora .b-curvas .grafica-signos figcaption {
+  color: #111;
+  font-size: 6.5pt;
+}
+
+.bitacora .b-curvas .leyenda-signos {
+  color: #333;
+  gap: 2px 8px;
+}
+
+.bitacora .b-curvas .leyenda-signos i {
+  margin-right: 3px;
+  width: 10px;
+}
+
+.bitacora .b-curvas .eje {
+  fill: #444;
+}
+
+.bitacora .b-curvas .rejilla {
+  stroke: #d9dde3;
+}
+
+.bitacora .b-valores th,
+.bitacora .b-valores td {
+  height: 0.15in;
+}
+
+.bitacora .b-valores tbody th {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bitacora .b-grafica tr.b-fila-alta td {
+  color: #777;
+}
+
+.bitacora .b-balance {
+  width: 1.75in;
+}
+
+.bitacora .b-balance td:first-child {
+  text-align: left;
+  width: 55%;
+}
+
+.bitacora .b-balance .b-sec {
+  background: #f6f6f6;
+}
+
+.bitacora .b-simbologia {
+  font-size: 7pt;
+  margin-top: 4px;
+}
+
+.bitacora .b-valoracion td {
+  height: 0.62in;
+  width: 33.3%;
+}
+
+.bitacora .b-cabeza2 {
+  border-bottom: 1px solid #555;
+  padding-bottom: 4px;
+}
+
+.bitacora .b-soap {
+  margin-top: 8px;
+}
+
+.bitacora .renglon {
+  border-bottom: 1px solid #777;
+  height: 0.25in;
+}
+
+.bitacora .b-final {
+  align-items: flex-start;
+  display: flex;
+  gap: 14px;
+}
+
+/* La segunda hoja deja libre la franja derecha de abajo para la figura del membrete. */
+.bitacora .b-final,
+.bitacora .b-firma-final {
+  margin-right: 0.9in;
+}
+
+.bitacora .b-final .b-soap {
+  flex: 1;
+}
+
+.bitacora .b-reportes {
+  margin-top: 12px;
+  width: 1.5in;
+}
+
+/* Firma y nombre del medico terminan arriba de la linea del pie, con o sin firma guardada. */
+.bitacora .b-firma-final {
+  margin: 0.3in auto 0;
+  text-align: center;
+  width: 3in;
+}
+
+/* ---------- Signos vitales: captura y grafica ---------- */
+
+.signos-dias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.signos-dias button {
+  border-radius: 999px;
+  min-height: 34px;
+  padding: 5px 12px;
+}
+
+.signos-dias button[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.signos-tabla-marco {
+  overflow-x: auto;
+}
+
+/* Captura de enfermeria en la app: verificadores, balance y valoracion del dia elegido. */
+.captura-enfermeria {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.captura-grupo {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  gap: 8px 12px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  margin: 0;
+  padding: 10px 12px 12px;
+}
+
+.captura-grupo.largo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.captura-grupo legend {
+  color: var(--brand-dark);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0 4px;
+}
+
+.captura-grupo textarea {
+  font: inherit;
+  resize: vertical;
+  width: 100%;
+}
+
+.captura-balance {
+  align-self: end;
+  color: var(--brand-dark);
+  font-weight: 700;
+  margin: 0;
+}
+
+.signos-tabla {
+  border-collapse: separate;
+  border-spacing: 3px;
+  min-width: 460px;
+  width: 100%;
+}
+
+.signos-tabla th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.signos-tabla th:first-child {
+  padding-right: 4px;
+  text-align: left;
+}
+
+.signos-tabla th i {
+  border-radius: 50%;
+  display: inline-block;
+  height: 8px;
+  margin-right: 5px;
+  width: 8px;
+}
+
+.signos-tabla input {
+  font-size: 13px;
+  min-height: 34px;
+  padding: 5px 2px;
+  text-align: center;
+}
+
+.grafica-signos {
+  margin: 14px 0 0;
+}
+
+.grafica-signos figcaption {
+  align-items: baseline;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 4px 14px;
+  justify-content: space-between;
+}
+
+.leyenda-signos {
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-weight: 400;
+  gap: 4px 12px;
+}
+
+.leyenda-signos i {
+  border-radius: 2px;
+  display: inline-block;
+  height: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+  width: 16px;
+}
+
+.grafica-signos svg {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.grafica-signos .rejilla {
+  stroke: #e8ebf0;
+  stroke-width: 1;
+}
+
+.grafica-signos .rejilla.vertical {
+  stroke: #f1f3f6;
+}
+
+.grafica-signos .eje {
+  fill: var(--muted);
+  font-size: 10.5px;
+}
+
+.grafica-signos circle.nuevo {
+  animation: punto-nuevo .4s var(--ease-out) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes punto-nuevo {
+  /* Nada aparece desde la nada: el punto nace ya con forma y se asienta. */
+  from {
+    opacity: 0;
+    transform: scale(.6);
+  }
+
+  60% {
+    transform: scale(1.25);
+  }
+}
+
+/* ---------- Pasos y modo sin conexion (Bitacora) ---------- */
+
+.enfermero-fila {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  font-size: 13px;
+  gap: 8px;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  padding: 4px 0;
+}
+
+.modo-manual {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 10px;
+}
+
+.modo-manual > summary {
+  font-size: 13px;
+}
+
+.pasos {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+  padding-left: 18px;
+}
+
+@media (max-width: 1180px) {
+  .modulo-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Una sola columna: se ve el formulario o la vista previa, segun el selector de arriba. */
+  body[data-vista="datos"] .modulo-layout .column.main,
+  body[data-vista="hoja"] .modulo-layout .column.side {
+    display: none;
+  }
+
+  .preview-doc {
+    position: static;
+  }
+
+  .hoja-marco {
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid.three {
+    grid-template-columns: 1fr;
+  }
+
+  .grid.three .c2 {
+    grid-column: auto;
+  }
+
+  .catalogo-fila {
+    border-bottom: 1px solid var(--line);
+    grid-template-columns: 1fr 1fr;
+    padding-bottom: 8px;
+  }
+
+  .catalogo-fila input:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .hoja-marco {
+    padding: 8px;
+  }
+
+  .preview-doc {
+    padding: 12px;
+  }
+
+  .med label,
+  .med label.c3 {
+    grid-column: 1 / -1;
+  }
+
+  .cal-row {
+    grid-template-columns: 70px minmax(0, 1fr);
+  }
+
+  .cal-row input[type="text"] {
+    grid-column: 1 / -1;
+  }
+}
+
+@page {
+  margin: 0;
+  size: letter;
+}
+
+@media print {
+  /* Solo se imprime la hoja: lo demas se quita del flujo para no generar paginas en blanco. */
+  .topbar,
+  .column.side,
+  .preview-doc .section-head {
+    display: none !important;
+  }
+
+  /* Aunque en pantalla este elegido "Datos", al imprimir siempre sale la hoja. */
+  .modulo-layout .column.main {
+    display: block !important;
+  }
+
+  body,
+  .layout,
+  .column,
+  .panel,
+  .hoja-marco {
+    background: #fff;
+    border: 0;
+    display: block;
+    margin: 0;
+    max-height: none;
+    max-width: none;
+    overflow: visible;
+    padding: 0;
+    position: static;
+  }
+
+  #paper,
+  .hoja {
+    zoom: 1 !important;
+  }
+
+  .hoja {
+    box-shadow: none;
+    margin: 0 !important;
+    min-height: 10.95in;
+  }
+
+  .hoja.bitacora {
+    break-after: page;
+    height: 10.95in;
+    overflow: hidden;
+  }
+
+  .hoja.bitacora:last-child {
+    break-after: auto;
+  }
+
+  .hoja .vacio {
+    display: none;
+  }
+}
+
+/* ---------- Inventario y costos ---------- */
+
+.inventario {
+  display: grid;
+  gap: 16px;
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 16px;
+}
+
+.inv-resultados {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.inv-resultado {
+  align-items: center;
+  background: var(--soft);
+  border-radius: 8px;
+  display: grid;
+  gap: 10px;
+  cursor: pointer;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 8px 10px;
+}
+
+.inv-resultado input {
+  margin: 0;
+  min-height: 0;
+  padding: 0;
+  height: 18px;
+  width: 18px;
+}
+
+.inv-resultado.existe {
+  cursor: default;
+  opacity: .6;
+}
+
+.inv-seleccion {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.inv-resultado strong,
+.inv-resultado .hint {
+  display: block;
+  font-size: 13px;
+  margin: 0;
+}
+
+.inv-precio {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.inv-lista {
+  display: grid;
+  gap: 8px;
+}
+
+.inv-fila {
+  background: var(--soft);
+  border-radius: 8px;
+  display: grid;
+  gap: 8px 10px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) minmax(0, .6fr) minmax(0, .9fr) minmax(0, .7fr);
+  padding: 10px;
+}
+
+.inv-fila.servicio {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+}
+
+.inv-fila label {
+  font-size: 11px;
+}
+
+.inv-fila .inv-referencia {
+  grid-column: span 2;
+}
+
+.inv-fila .inv-comparar {
+  display: grid;
+  gap: 6px;
+  grid-column: 1 / -1;
+}
+
+.inv-fila .inv-comparar .inv-resultado {
+  background: var(--panel);
+  cursor: default;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.inv-fila .inv-nota,
+.inv-fila .inv-acciones {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.inv-acciones {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.inv-acciones button {
+  font-size: 12px;
+  min-height: 32px;
+  padding: 5px 10px;
+}
+
+.inv-acciones a {
+  color: var(--brand-dark);
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .inv-fila,
+  .inv-fila.servicio {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .inv-fila .inv-nombre,
+  .inv-fila .inv-presentacion {
+    grid-column: 1 / -1;
+  }
+
+}
+
+.inventario .buscador {
+  font-size: 12px;
+  min-width: 220px;
+}
+
+/* ---------- Resumen clinico ---------- */
+
+.med label.c4 {
+  grid-column: span 4;
+}
+
+.med.ciclo textarea {
+  min-height: 56px;
+  padding: 8px;
+}
+
+.hoja .rc-diagnostico {
+  font-weight: 700;
+  text-align: justify;
+}
+
+.hoja .rc-esquema {
+  margin-top: 8px;
+}
+
+.hoja table.rc-ciclos {
+  margin-top: 4px;
+}
+
+.hoja table.rc-ciclos td {
+  text-align: left;
+  vertical-align: top;
+}
+
+.hoja table.rc-ciclos th:first-child {
+  width: 12%;
+}
+
+.hoja table.rc-ciclos th:nth-child(2) {
+  width: 22%;
+}
+
+.hoja table.rc-ciclos tr,
+.hoja .rc-pronostico {
+  break-inside: avoid;
+}
+
+.hoja .rc-pronostico {
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .med label.c4 {
+    grid-column: 1 / -1;
+  }
+}
+
+.hoja.resumen-clinico h3.titulo {
+  font-size: 12pt;
+  text-align: center;
+}
+
+/* La firma no debe encimarse con los pronosticos. */
+.hoja.resumen-clinico .firma {
+  margin-top: 0.35in;
+}
+
+/* Tablet y telefono: la hoja de la vista previa se encoge hasta caber a lo ancho (nav.js calcula --zoom-hoja). */
+@media screen and (max-width: 1180px) {
+  /* Solo la hoja suelta: la Bitacora trae sus hojas en un contenedor que ya se ajusta solo. */
+  .hoja-marco > .hoja {
+    zoom: var(--zoom-hoja, 1);
+  }
+}
+
+/* ---------- Usuarios (administrador) ---------- */
+
+.tabla-scroll {
+  overflow-x: auto;
+}
+
+.tabla-usuarios {
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 640px;
+  width: 100%;
+}
+
+.tabla-usuarios th,
+.tabla-usuarios td {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla-usuarios th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tabla-usuarios tr.inactivo td {
+  color: var(--muted);
+}
+
+.tabla-usuarios td.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tabla-usuarios .pill-button.peligro {
+  color: var(--brand-2);
+}
+
+.form-usuario {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.form-usuario label {
+  display: grid;
+  gap: 4px;
+}
+
+.form-usuario fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.form-usuario .asignados {
+  display: grid;
+  gap: 6px;
+}
+
+.form-usuario label.check {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+#invitacionLiga {
+  flex: 1;
+  min-width: 0;
+}
+
+.usuario-actual {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Enfermeria ve las indicaciones sin poder cambiarlas (el servidor tampoco lo permite). */
+body[data-rol="enfermeria"] :is(#saveDoc, #newDoc, #duplicateDoc, #deleteDoc, #goQuote, #saveScheme, #deleteScheme, #suggestSummary, #saveLetterhead) {
+  display: none;
+}
+
+/* Solo el administrador importa de la carpeta de consulta y borra pacientes; asistente no borra documentos. */
+body[data-rol]:not([data-rol="admin"]) :is(.reuse-box:has(#openImport), #borrarPaciente) {
+  display: none;
+}
+
+body[data-rol="asistente"] #deleteDoc,
+body[data-rol="enfermeria"] #deleteDoc {
+  display: none;
+}
+
+.enfermero-acciones {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+
+/* Muestra del canal de TA en la leyenda de la grafica de signos. */
+.leyenda-signos i.muestra-canal {
+  border: 1px solid;
+  border-radius: 2px;
+  box-sizing: border-box;
+  height: 9px;
+}
+
+.bitacora .b-meds + .b-meds {
+  margin-top: 3px;
+}
+
+/* ---------- Mantenimiento ---------- */
+.mant-datos {
+  display: grid;
+  gap: 4px 16px;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 8px 0;
+}
+
+.mant-datos dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.mant-datos dd {
+  font-size: 13px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mant-avisos {
+  color: var(--brand-2);
+  font-size: 13px;
+  margin: 8px 0;
+  padding-left: 18px;
+}
+
+.mant-acciones {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mant-semanal {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mant-salida {
+  background: var(--soft);
+  border-radius: 8px;
+  font-size: 11.5px;
+  max-height: 360px;
+  overflow: auto;
+  padding: 10px;
+  white-space: pre-wrap;
+}
+
+.mant-propuesta {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+}
+
+.mant-propuesta h3 {
+  font-size: 15px;
+  margin: 0;
+}
+
+.mant-resumen {
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 8px 0;
+  white-space: pre-wrap;
+}
+
+.mant-mal {
+  color: var(--brand-2);
+  font-weight: 700;
+}
+
+/* ---------- Respaldo ---------- */
+.respaldo-que {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 12px;
+  padding: 10px 14px;
+}

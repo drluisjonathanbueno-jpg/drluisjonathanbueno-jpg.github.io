@@ -1,0 +1,2426 @@
+/* Biblioteca de pacientes: una sala con un librero de madera (un libro por paciente, de pie y mostrando el lomo)
+   y, a un lado, un escritorio donde el libro se abre para consultarlo. Todo esta dibujado con CSS: no usa imagenes. */
+
+.biblioteca {
+  /* Texturas: veta de madera, grano de piel o papel y trama de tela, generadas con ruido SVG. */
+  --veta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .28' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
+  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Grano mucho mas tenue, para el papel: no debe estorbar la lectura. */
+  --papel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  /* Alto de cada entrepaño: hueco para los libros mas el tablero donde descansan. */
+  --hueco: 268px;
+  --tablero: 12px;
+  margin: 0 auto;
+  max-width: 1720px;
+  padding: 14px 18px 18px;
+}
+
+.biblioteca-cabeza {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.biblioteca-cabeza h2 {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.buscador {
+  min-width: min(100%, 320px);
+}
+
+/* ---------- El estudio ---------- */
+
+.sala {
+  /* Estudio moderno: las paredes son un ventanal de piso a techo hacia un bosque nevado. El librero queda al fondo
+     y el escritorio al frente. Las capas del fondo (ventanal, rayos, piso) van detras del librero y del escritorio. */
+  background: #dfe7ee;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(20, 24, 30, .3);
+  display: grid;
+  gap: 26px;
+  grid-template-columns: minmax(300px, 33%) minmax(0, 1fr);
+  height: calc(100dvh - 178px);
+  isolation: isolate;
+  min-height: 620px;
+  overflow: hidden;
+  padding: 26px 26px 30px;
+  position: relative;
+}
+
+.sala > section {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ventanal: las fotos del bosque, la bruma, la nevada (o las motas de luz) y, encima, los perfiles negros del cristal. */
+.ventanal {
+  background: #1d2a30;
+  bottom: 21%;
+  left: 0;
+  overflow: hidden;
+  position: absolute;
+  right: 0;
+  top: 5.5%;
+  z-index: 0;
+}
+
+.bosque,
+.nieve,
+.bruma,
+.cristal {
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+/* Dos capas de foto: la que entra se funde sobre la que sale mientras la camara se desliza muy despacio. */
+.foto {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  opacity: 0;
+  position: absolute;
+  transition: opacity 3.6s ease-in-out;
+  width: 100%;
+  will-change: transform, opacity;
+}
+
+.foto.activa {
+  animation: paneo-derecha 52s ease-in-out both;
+  opacity: 1;
+}
+
+.foto.activa[data-giro="izquierda"] {
+  animation-name: paneo-izquierda;
+}
+
+.foto.activa[data-giro="arriba"] {
+  animation-name: paneo-arriba;
+}
+
+@keyframes paneo-derecha {
+  from {
+    transform: scale(1.07) translate3d(-1.6%, .4%, 0);
+  }
+
+  to {
+    transform: scale(1.14) translate3d(1.6%, -.6%, 0);
+  }
+}
+
+@keyframes paneo-izquierda {
+  from {
+    transform: scale(1.13) translate3d(1.6%, -.4%, 0);
+  }
+
+  to {
+    transform: scale(1.07) translate3d(-1.6%, .5%, 0);
+  }
+}
+
+@keyframes paneo-arriba {
+  from {
+    transform: scale(1.08) translate3d(0, 1.6%, 0);
+  }
+
+  to {
+    transform: scale(1.15) translate3d(.6%, -1.6%, 0);
+  }
+}
+
+/* Bruma fria que cruza el bosque en las escenas de escarcha; da profundidad detras de la nevada. */
+.bruma {
+  animation: bruma 38s linear infinite alternate;
+  background:
+    radial-gradient(60% 38% at 22% 72%, rgba(232, 241, 250, .5), transparent 70%),
+    radial-gradient(55% 34% at 74% 64%, rgba(232, 241, 250, .42), transparent 70%),
+    linear-gradient(transparent 46%, rgba(226, 236, 246, .34));
+  left: -12%;
+  opacity: 0;
+  transition: opacity 3.6s ease-in-out;
+  width: 124%;
+}
+
+.sala[data-ambiente="nieve"] .bruma {
+  opacity: 1;
+}
+
+@keyframes bruma {
+  from {
+    transform: translate3d(-5%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(5%, -1.5%, 0);
+  }
+}
+
+.cristal {
+  /* Perfiles verticales delgados, marco superior e inferior y un reflejo diagonal muy tenue en el vidrio. */
+  background:
+    linear-gradient(#14171b, #14171b) top / 100% 10px no-repeat,
+    linear-gradient(#14171b, #2a2e34) bottom / 100% 14px no-repeat,
+    linear-gradient(#22262b, #0f1114 70%, #3a4048) 0 27% / 100% 7px no-repeat,
+    linear-gradient(#22262b, #0f1114 70%, #3a4048) 0 78% / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0, transparent calc(12.5% - 7px), #1b1f24 calc(12.5% - 7px), #0f1114 calc(12.5% - 2px), #3a4048 12.5%),
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .08) 38%, transparent 46%, transparent 62%, rgba(255, 255, 255, .05) 68%, transparent 74%);
+  box-shadow: inset 0 0 90px rgba(20, 30, 45, .3);
+  transition: box-shadow 3.6s ease-in-out;
+}
+
+/* Con nieve, el vidrio se empaña de frio en las orillas. */
+.sala[data-ambiente="nieve"] .cristal {
+  box-shadow: inset 0 0 110px rgba(226, 238, 250, .5), inset 0 -30px 50px rgba(240, 246, 252, .35);
+}
+
+/* Rayos de luz tenue que entran por el cristal y cruzan el estudio; respiran lentamente.
+   Calidos con sol, casi blancos y mas apagados con nieve. */
+.rayos {
+  --rayo: 255, 232, 186;
+  --fuerza: 1;
+  animation: rayos 13s ease-in-out infinite alternate;
+  background: linear-gradient(
+    116deg,
+    transparent 30%,
+    rgba(var(--rayo), .34) 33%,
+    rgba(var(--rayo), .04) 40%,
+    transparent 44%,
+    rgba(var(--rayo), .26) 50%,
+    rgba(var(--rayo), .03) 57%,
+    transparent 61%,
+    rgba(var(--rayo), .22) 67%,
+    transparent 77%
+  );
+  filter: blur(9px) opacity(var(--fuerza));
+  inset: -6% -6% 0 -6%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  position: absolute;
+  transform-origin: 90% 0;
+  z-index: 0;
+}
+
+.sala[data-ambiente="nieve"] .rayos {
+  --rayo: 232, 242, 255;
+  --fuerza: .55;
+}
+
+@keyframes rayos {
+  from {
+    opacity: .55;
+    transform: skewX(0deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: skewX(-2.5deg);
+  }
+}
+
+/* Sombras de ramas de pino que la luz proyecta sobre el piso y la parte baja del estudio; se mecen con el viento. */
+.sombras {
+  animation: sombras 9s ease-in-out infinite alternate;
+  background: var(--sombra-pino) center / 1100px 520px;
+  bottom: -4%;
+  filter: blur(5px);
+  height: 46%;
+  left: -6%;
+  mask-image: linear-gradient(transparent, #000 45%);
+  -webkit-mask-image: linear-gradient(transparent, #000 45%);
+  mix-blend-mode: multiply;
+  opacity: .12;
+  pointer-events: none;
+  position: absolute;
+  right: -6%;
+  transform-origin: 80% 0;
+  transition: opacity 3.6s ease-in-out;
+  z-index: 0;
+}
+
+.sala[data-ambiente="sol"] .sombras {
+  opacity: .5;
+}
+
+@keyframes sombras {
+  from {
+    transform: translate3d(-1.2%, 0, 0) rotate(-.7deg);
+  }
+
+  to {
+    transform: translate3d(1.4%, .8%, 0) rotate(.9deg);
+  }
+}
+
+/* Piso de madera clara en perspectiva, con la luz de los cristales proyectada. */
+.piso {
+  background: linear-gradient(#8f7a63, #b9a388);
+  bottom: 0;
+  height: 21%;
+  left: 0;
+  overflow: hidden;
+  position: absolute;
+  right: 0;
+  z-index: 0;
+}
+
+.piso .plano,
+.piso::after {
+  content: "";
+  height: 420%;
+  left: -40%;
+  position: absolute;
+  right: -40%;
+  top: 0;
+  transform: perspective(520px) rotateX(66deg);
+  transform-origin: top center;
+}
+
+.piso .plano {
+  /* Duela de roble en espiga de tablones largos, mas oscura al fondo. */
+  background:
+    linear-gradient(rgba(40, 26, 12, .45), transparent 34%),
+    var(--veta),
+    repeating-linear-gradient(90deg, rgba(50, 32, 14, .34) 0 2px, transparent 2px 92px),
+    repeating-linear-gradient(0deg, rgba(50, 32, 14, .14) 0 2px, transparent 2px 240px),
+    linear-gradient(#9a7f5c, #c4aa83);
+}
+
+/* Tapete de lana bajo el escritorio, tejido en tonos arena con cenefa. Esta en el mismo plano del piso. */
+.tapete {
+  background:
+    repeating-linear-gradient(45deg, rgba(120, 92, 60, .16) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(-45deg, rgba(120, 92, 60, .16) 0 6px, transparent 6px 12px),
+    var(--grano),
+    linear-gradient(#d9cdb8, #cbbda3);
+  border: 10px solid #8a6f52;
+  box-shadow: inset 0 0 0 3px #e5dac6, inset 0 0 0 9px #a98c6a, inset 0 0 60px rgba(60, 40, 20, .25), 0 10px 24px rgba(30, 18, 6, .5);
+  height: 64%;
+  left: 49%;
+  position: absolute;
+  top: 3%;
+  width: 34%;
+}
+
+.piso::after {
+  animation: rayos 13s ease-in-out infinite alternate;
+  background: linear-gradient(104deg, transparent 22%, rgba(255, 240, 205, .55) 23% 33%, transparent 34% 38%, rgba(255, 240, 205, .5) 39% 49%, transparent 50% 54%, rgba(255, 240, 205, .42) 55% 64%, transparent 65%);
+  filter: blur(3px);
+  mix-blend-mode: soft-light;
+}
+
+/* ---------- Librero ---------- */
+
+.librero {
+  /* Mueble contemporaneo: marco negro mate, fondo de nogal y una tira de luz calida bajo cada entrepaño. */
+  background: linear-gradient(90deg, #17191c, #24272b 10%, #1c1e21 50%, #24272b 90%, #121315);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 26px 40px rgba(10, 14, 20, .5), 14px 0 30px -10px rgba(10, 14, 20, .45);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px 12px 14px;
+}
+
+.estante {
+  align-content: flex-start;
+  align-items: flex-start;
+  /* En cada hueco: el resplandor de la tira de luz arriba, penumbra al fondo y el tablero negro abajo. */
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 205, 140, .55) 0,
+      rgba(255, 190, 120, .16) 26px,
+      rgba(0, 0, 0, .18) 90px,
+      rgba(0, 0, 0, 0) var(--hueco),
+      #3b3f45 var(--hueco),
+      #2a2d31 calc(var(--hueco) + 3px),
+      #111214 calc(var(--hueco) + var(--tablero))
+    ),
+    var(--veta),
+    linear-gradient(90deg, #3a2616, #55381f 22%, #4a301b 64%, #36220f);
+  background-attachment: local;
+  border-radius: 2px;
+  box-shadow: inset 10px 0 18px rgba(0, 0, 0, .5), inset -10px 0 18px rgba(0, 0, 0, .5);
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 3px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 14px;
+  scrollbar-width: thin;
+}
+
+.estante-vacio {
+  color: #f0e4cc;
+  flex: 1 0 100%;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  padding: 80px 18px 0;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+}
+
+/* ---------- Libro en el estante: pasta dura forrada en piel ---------- */
+
+.libro {
+  --lomo: #13264a;
+  --letra: #f1dfa9;
+  --alto: 230px;
+  --ancho: 48px;
+  /* Lomo redondeado de pasta dura: sombra en las cañas, brillo de la luz, dos nervios en relieve y el grano de la piel. */
+  --fondo-lomo:
+    linear-gradient(rgba(255, 255, 255, .30), rgba(0, 0, 0, .40)) 0 30px / 100% 6px no-repeat,
+    linear-gradient(rgba(255, 255, 255, .30), rgba(0, 0, 0, .40)) 0 calc(100% - 52px) / 100% 6px no-repeat,
+    linear-gradient(90deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, .10) 9%, rgba(0, 0, 0, .30) 12%, rgba(255, 255, 255, .26) 30%, rgba(255, 255, 255, .05) 54%, rgba(0, 0, 0, .26) 88%, rgba(0, 0, 0, .12) 91%, rgba(0, 0, 0, .66)),
+    var(--grano),
+    var(--lomo);
+  align-items: center;
+  background: var(--fondo-lomo);
+  border: 0;
+  border-radius: 5px 5px 1px 1px;
+  /* La tapa sobresale del bloque de hojas (ceja superior) y el libro apoya su sombra en el tablero. */
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .34), inset 0 5px 3px rgba(0, 0, 0, .35), inset 0 -3px 4px rgba(0, 0, 0, .5), 0 3px 4px rgba(0, 0, 0, .6), 2px 0 3px rgba(0, 0, 0, .4);
+  color: var(--letra);
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 var(--ancho);
+  flex-direction: column;
+  font: inherit;
+  gap: 8px;
+  height: var(--alto);
+  justify-content: space-between;
+  /* Todos ocupan el mismo alto de entrepaño: lo que le falta de alto al libro queda arriba. */
+  margin: calc(var(--hueco) - var(--alto)) 0 var(--tablero);
+  min-height: 0;
+  padding: 44px 0 12px;
+  position: relative;
+  transform-origin: bottom center;
+  transition: transform .22s var(--ease-out), box-shadow .22s var(--ease-out), opacity .22s var(--ease-out);
+  width: var(--ancho);
+}
+
+/* Filetes dorados del lomo, arriba y abajo. */
+.libro::before,
+.libro::after {
+  background: linear-gradient(#f6e3a6, #b98f3c 45%, #f1dc9d 55%, #9b7426);
+  box-shadow: 0 5px 0 -1px rgba(230, 200, 120, .75), 0 1px 1px rgba(0, 0, 0, .4);
+  content: "";
+  height: 3px;
+  left: 0;
+  opacity: .92;
+  position: absolute;
+  right: 0;
+  top: 14px;
+}
+
+.libro::after {
+  bottom: 62px;
+  top: auto;
+}
+
+button.libro:hover:not(:disabled),
+.libro:focus-visible {
+  background: var(--fondo-lomo);
+  border: 0;
+  color: var(--letra);
+}
+
+/* El libro se asoma del estante con el puntero o con el teclado. */
+@media (hover: hover) and (pointer: fine) {
+  .libro:hover {
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .34), inset 0 -3px 4px rgba(0, 0, 0, .5), 0 16px 16px rgba(0, 0, 0, .55), 4px 0 8px rgba(0, 0, 0, .45);
+    transform: translateY(-12px);
+    z-index: 1;
+  }
+}
+
+.libro:focus-visible {
+  outline: 2px solid #f6e3a6;
+  outline-offset: 2px;
+  transform: translateY(-12px);
+  z-index: 1;
+}
+
+button.libro:active:not(:disabled) {
+  transform: translateY(-6px) scale(.98);
+}
+
+/* El libro que esta sobre el escritorio deja su hueco en el estante. */
+.libro.fuera {
+  opacity: .14;
+  pointer-events: none;
+  transform: translateY(-4px);
+}
+
+.libro-nombre {
+  /* Titulo del lomo: letra grabada, escrita de abajo hacia arriba, entre los dos nervios. */
+  flex: 1;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.2;
+  margin-bottom: 30px;
+  min-height: 0;
+  overflow: hidden;
+  text-align: start;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 -1px 0 rgba(255, 245, 200, .18);
+  transform: rotate(180deg);
+  writing-mode: vertical-rl;
+}
+
+/* En piel azul pastel la letra va en azul marino, sin la sombra oscura. */
+.libro.claro .libro-nombre {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+}
+
+.libro-cuenta {
+  /* Etiqueta de papel con el numero de documentos. */
+  background: linear-gradient(#fbf4e2, #e6d9bb);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  color: #3a2a18;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  min-width: 20px;
+  padding: 4px 3px;
+  text-align: center;
+}
+
+/* ---------- Escritorio ---------- */
+
+.escritorio {
+  display: flex;
+  min-height: 0;
+  perspective: 2400px;
+}
+
+/* Cubierta del escritorio al frente: una losa de nogal vista en perspectiva, con su canto. */
+.mesa {
+  background:
+    linear-gradient(rgba(255, 236, 200, .28), transparent 40%),
+    var(--veta),
+    linear-gradient(100deg, #5a3a22, #7b5231 34%, #6a4528 66%, #4d3019);
+  bottom: -30px;
+  box-shadow: 0 9px 0 #2c1a0d, 0 30px 40px rgba(10, 14, 20, .5);
+  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+  height: 38%;
+  left: -2%;
+  position: absolute;
+  right: -2%;
+  z-index: 0;
+}
+
+/* Las mismas sombras de pino caen sobre la cubierta del escritorio. */
+.mesa::after {
+  animation: sombras 9s ease-in-out infinite alternate;
+  background: var(--sombra-pino) 30% 40% / 900px 430px;
+  content: "";
+  filter: blur(4px);
+  inset: 0;
+  mix-blend-mode: multiply;
+  opacity: .1;
+  position: absolute;
+  transition: opacity 3.6s ease-in-out;
+}
+
+.sala[data-ambiente="sol"] .mesa::after {
+  opacity: .42;
+}
+
+.carpeta {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Con un libro abierto, el fondo se atenua alrededor para que la lectura no compita con el paisaje. */
+body.consultando .carpeta {
+  background: radial-gradient(closest-side, rgba(12, 16, 22, .42), rgba(12, 16, 22, .12) 78%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foto.activa,
+  .bruma,
+  .sombras,
+  .mesa::after,
+  .rayos,
+  .piso::after {
+    animation: none;
+  }
+}
+
+/* ---------- Libro abierto ---------- */
+
+.libro-abierto {
+  --lomo: #0d4771;
+  /* Las tapas asoman bajo las hojas: son del mismo color que el lomo del libro. */
+  background: var(--grano), var(--lomo);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 rgba(255, 255, 255, .18) inset, 0 26px 40px rgba(0, 0, 0, .6), 0 6px 10px rgba(0, 0, 0, .45);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  height: 100%;
+  max-height: 860px;
+  max-width: 1180px;
+  padding: 11px 13px 13px;
+  position: relative;
+  width: 100%;
+}
+
+.pagina {
+  /* Papel crema con grano y el canto de las hojas apiladas. */
+  background: var(--papel), linear-gradient(#fffdf6, #f8f1e0);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: auto;
+  padding: 26px 28px;
+  scrollbar-width: thin;
+}
+
+.pagina.izquierda {
+  border-radius: 4px 0 0 4px;
+  box-shadow: inset -26px 0 28px -22px rgba(60, 40, 10, .5), -2px 0 0 #efe6d0, -4px 1px 0 #d9cfb6, -6px 2px 0 #efe6d0;
+}
+
+.pagina.derecha {
+  border-radius: 0 4px 4px 0;
+  box-shadow: inset 26px 0 28px -22px rgba(60, 40, 10, .5), 2px 0 0 #efe6d0, 4px 1px 0 #d9cfb6, 6px 2px 0 #efe6d0;
+}
+
+/* Liston marcapaginas. */
+.libro-abierto::after {
+  background: linear-gradient(90deg, #7d1f2a, #b23346 50%, #7d1f2a);
+  border-radius: 0 0 2px 2px;
+  bottom: -16px;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, .45);
+  content: "";
+  height: 30px;
+  left: 43%;
+  position: absolute;
+  width: 12px;
+}
+
+.cerrar-libro {
+  background: #fffaf0;
+  border-radius: 999px;
+  font-size: 12px;
+  min-height: 0;
+  padding: 6px 12px;
+  position: absolute;
+  right: 24px;
+  top: 20px;
+  z-index: 3;
+}
+
+/* La tapa cubre el libro y gira sobre el lomo al abrirlo. */
+.tapa {
+  align-items: center;
+  backface-visibility: hidden;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .4) 0 16px, rgba(255, 255, 255, .16) 16px 20px, transparent 20px),
+    radial-gradient(80% 70% at 70% 15%, rgba(255, 255, 255, .16), transparent 70%),
+    var(--grano),
+    var(--lomo);
+  border-radius: 6px 12px 12px 6px;
+  box-shadow: inset 0 0 0 10px rgba(0, 0, 0, .06), inset 0 0 0 12px rgba(240, 215, 140, .55);
+  color: #f6e3a6;
+  display: flex;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 700;
+  inset: 0;
+  justify-content: center;
+  letter-spacing: .02em;
+  padding: 48px;
+  pointer-events: none;
+  position: absolute;
+  text-align: center;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, .55);
+  transform-origin: left center;
+  transition: transform .6s var(--ease-in-out);
+  z-index: 2;
+}
+
+.libro-abierto.abierto .tapa {
+  transform: rotateY(-180deg);
+}
+
+.pagina h3 {
+  font-size: 20px;
+  margin: 0 0 2px;
+  padding-right: 90px;
+}
+
+.pagina h4 {
+  border-bottom: 2px solid var(--line);
+  color: var(--brand-dark);
+  font-size: 12px;
+  letter-spacing: .04em;
+  margin: 20px 0 8px;
+  padding-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.pagina .ficha {
+  display: grid;
+  gap: 2px 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.pagina .ficha dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pagina .ficha dd {
+  margin: 0;
+}
+
+.pagina ul.antecedentes {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.acciones-libro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.acciones-libro a {
+  background: var(--brand);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 14px;
+  text-decoration: none;
+}
+
+.acciones-libro .borrar-paciente {
+  background: #fff;
+  border: 1px solid #b42318;
+  border-radius: 999px;
+  color: #b42318;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 14px;
+}
+
+.acciones-libro a + a {
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.capitulos {
+  display: grid;
+  gap: 6px;
+}
+
+.capitulos button {
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+}
+
+.capitulos button[aria-current="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.capitulos .cuenta {
+  background: rgba(20, 32, 51, .08);
+  border-radius: 999px;
+  font-size: 11px;
+  padding: 2px 9px;
+}
+
+.capitulos button[aria-current="true"] .cuenta {
+  background: rgba(255, 255, 255, .25);
+}
+
+.registro {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+}
+
+.registro-cabeza {
+  align-items: start;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.registro-titulo {
+  font-weight: 700;
+}
+
+.registro-fecha {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.registro p {
+  margin: 6px 0 0;
+}
+
+.registro ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.registro .enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.registro .enlaces a {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--brand-dark);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  text-decoration: none;
+}
+
+.registro .enlaces a:hover {
+  border-color: var(--brand);
+}
+
+.registro details {
+  margin-top: 10px;
+}
+
+.registro details > summary {
+  color: var(--brand-dark);
+  font-size: 12px;
+}
+
+.tabla-signos {
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.tabla-signos th,
+.tabla-signos td {
+  border: 1px solid var(--line);
+  padding: 3px 6px;
+  text-align: center;
+}
+
+.tabla-signos th:first-child,
+.tabla-signos td:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabla-signos th {
+  background: var(--soft);
+}
+
+.dia-titulo {
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.pagina .vacio-capitulo {
+  color: var(--muted);
+  padding: 30px 0;
+  text-align: center;
+}
+
+/* En pantallas angostas el librero ocupa la sala y el libro se abre encima, a pantalla completa. */
+@media (max-width: 1080px) {
+  .sala {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .librero {
+    height: calc(100dvh - 230px - var(--tabbar));
+    min-height: 420px;
+  }
+
+  .escritorio {
+    display: none;
+  }
+
+  body.consultando .escritorio {
+    border-radius: 0;
+    display: flex;
+    inset: 0;
+    padding: 0;
+    position: fixed;
+    z-index: 1100;
+  }
+
+  body.consultando .carpeta {
+    background: #1b1f24;
+  }
+
+  .mesa {
+    display: none;
+  }
+
+  .libro-abierto {
+    border-radius: 0;
+    max-height: none;
+  }
+
+  .libro-abierto::after {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .libro-abierto {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    height: 100dvh;
+    overflow: auto;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pagina {
+    overflow: visible;
+    padding: 22px 18px;
+  }
+
+  .cerrar-libro {
+    position: fixed;
+    right: 14px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+
+  .tabla-signos {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .pagina.izquierda,
+  .pagina.derecha {
+    border-radius: 6px;
+    box-shadow: none;
+  }
+
+  .pagina.derecha {
+    margin-top: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tapa,
+  .libro {
+    transition: none;
+  }
+
+  .libro:hover,
+  .libro:focus-visible {
+    transform: none;
+  }
+}
+
+/* Seguimiento del tramite de un informe ante la aseguradora. */
+.tramite {
+  display: grid;
+  gap: 8px 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-top: 10px;
+}
+
+.tramite label {
+  font-size: 11px;
+}
+
+.tramite .tramite-nota {
+  grid-column: 1 / -1;
+}
+
+.tramite input,
+.tramite select {
+  padding: 7px 9px;
+}
+
+/* ---------- Estudio: arquitectura, mobiliario y vida ---------- */
+
+/* Plafon con una moldura y la sombra que arroja sobre el ventanal. */
+.techo {
+  background: linear-gradient(#f3efe8, #e3ddd2 62%, #b9b0a2 92%, #6f675b);
+  box-shadow: 0 10px 22px rgba(20, 16, 10, .45);
+  height: 5.5%;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 0;
+}
+
+/* Cortinas de lino de piso a techo a los lados del ventanal. Ocupan la misma columna que el escritorio. */
+.cortinas {
+  align-self: start;
+  grid-column: 2;
+  grid-row: 1;
+  height: calc((100% + 56px) * .775);
+  margin: -8px -26px 0 -14px;
+  pointer-events: none;
+  position: relative;
+  z-index: 0;
+}
+
+.cortina {
+  animation: cortina 9s ease-in-out infinite alternate;
+  /* Pliegues: franjas de luz y sombra que se repiten, mas cerradas arriba donde cuelga del riel. */
+  background:
+    linear-gradient(rgba(60, 46, 30, .5), transparent 9%, transparent 82%, rgba(60, 46, 30, .38)),
+    repeating-linear-gradient(90deg, #b5a58c 0, #d9cbb4 9px, #efe5d3 15px, #cdbfa7 22px, #a49379 30px, #b5a58c 36px);
+  bottom: 0;
+  box-shadow: 8px 0 22px rgba(20, 16, 10, .35);
+  position: absolute;
+  top: 0;
+  transform-origin: 50% 0;
+  width: 8.5%;
+}
+
+.cortina.izq {
+  left: 0;
+}
+
+.cortina.der {
+  animation-delay: -4s;
+  box-shadow: -8px 0 22px rgba(20, 16, 10, .35);
+  right: 0;
+}
+
+/* Riel de laton del que cuelgan. */
+.cortinas::before {
+  background: linear-gradient(#e9cf8f, #9c7a35 55%, #5f4a1e);
+  border-radius: 4px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, .4);
+  content: "";
+  height: 7px;
+  left: -1%;
+  position: absolute;
+  right: -1%;
+  top: -3px;
+  z-index: 1;
+}
+
+/* El aire mueve apenas la tela. */
+@keyframes cortina {
+  from {
+    transform: skewX(-.5deg) scaleX(1);
+  }
+
+  to {
+    transform: skewX(.7deg) scaleX(1.035);
+  }
+}
+
+/* Librero empotrado: cornisa, cuerpo con entrepaños iluminados, gabinete inferior y un costado que da profundidad. */
+.librero {
+  border-radius: 4px 4px 0 0;
+  margin-bottom: -30px;
+  padding: 0 12px;
+}
+
+.librero::after {
+  /* Costado derecho del mueble, visto en fuga. */
+  background: linear-gradient(90deg, #0d0e10, #1f2226 60%, #121315);
+  bottom: 0;
+  clip-path: polygon(0 0, 100% 2.2%, 100% 100%, 0 100%);
+  content: "";
+  left: 100%;
+  position: absolute;
+  top: 0;
+  width: 16px;
+}
+
+.librero-cornisa {
+  background: linear-gradient(#34383d, #1a1c1f 55%, #0c0d0e);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .18);
+  flex: 0 0 22px;
+  margin: 0 -16px 10px;
+}
+
+.librero-base {
+  /* Dos puertas lisas con tirador de laton y zoclo remetido. */
+  background:
+    linear-gradient(#0b0c0d, #0b0c0d) bottom / 100% 12px no-repeat,
+    radial-gradient(5px 12px at calc(50% - 12px) 46%, #e6c988, #8a6a2c 70%, transparent 72%),
+    radial-gradient(5px 12px at calc(50% + 12px) 46%, #e6c988, #8a6a2c 70%, transparent 72%),
+    linear-gradient(90deg, transparent calc(50% - 1px), #060707 calc(50% - 1px), #060707 calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(#2b2e33, #1b1d20 70%, #141517);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .1), inset 0 0 0 5px rgba(0, 0, 0, .25);
+  flex: 0 0 96px;
+  margin-top: 10px;
+}
+
+/* Escritorio contemporaneo: cubierta de nogal con canto y faldon al frente. */
+.mesa {
+  box-shadow: 0 12px 0 #2c1a0d, 0 14px 0 #150c05, 0 34px 44px rgba(10, 14, 20, .55);
+}
+
+/* Objetos sobre el escritorio: lampara de laton encendida, libros apilados y una planta. */
+.decor {
+  bottom: calc(38% - 46px);
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  z-index: 0;
+}
+
+.decor svg {
+  bottom: 0;
+  overflow: visible;
+  position: absolute;
+}
+
+.decor .lampara {
+  height: 170px;
+  right: 9%;
+  width: 150px;
+}
+
+.decor .pila {
+  height: 62px;
+  left: 12%;
+  width: 120px;
+}
+
+.decor .planta {
+  height: 120px;
+  left: 3%;
+  width: 90px;
+}
+
+/* La luz de la lampara respira; las hojas de la planta se mueven con el aire. */
+.decor .halo {
+  animation: halo 6s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+@keyframes halo {
+  from {
+    opacity: .55;
+  }
+
+  to {
+    opacity: .9;
+  }
+}
+
+.decor .follaje {
+  animation: follaje 7s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@keyframes follaje {
+  from {
+    transform: rotate(-1.6deg);
+  }
+
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+
+/* Con un libro de paciente abierto, los objetos del escritorio no compiten con la lectura. */
+body.consultando .decor {
+  opacity: .25;
+}
+
+@media (max-width: 1080px) {
+  .cortinas,
+  .decor {
+    display: none;
+  }
+
+  .librero {
+    margin-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cortina,
+  .decor .halo,
+  .decor .follaje {
+    animation: none;
+  }
+}
+
+/* Las cortinas comparten columna con el escritorio: cada mueble tiene su lugar fijo en la reticula del estudio. */
+.sala {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.sala > .librero {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.sala > .escritorio {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+@media (max-width: 1080px) {
+  .sala > .librero,
+  .sala > .escritorio {
+    grid-column: 1;
+  }
+}
+
+/* ---------- Estudio en parota y ebano, visto desde el escritorio ---------- */
+
+.sala {
+  /* Madera oscura (ebano) para entrepaños y cantos; el bambu lo dibuja estudio.js (--madera). */
+  --ebano: var(--veta), linear-gradient(#2e221a, #17110c);
+  gap: 44px;
+  grid-template-columns: minmax(280px, 30%) minmax(0, 1fr);
+}
+
+/* Terraza semicircular: el cristal es corrido, con divisiones verticales muy delgadas, y tanto el plafon como el
+   borde del piso siguen la curva del ventanal. */
+.ventanal {
+  bottom: 18%;
+  top: 3%;
+}
+
+.cristal {
+  background:
+    repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 3px), rgba(30, 34, 40, .85) calc(25% - 3px), rgba(200, 208, 216, .55) calc(25% - 1px), transparent 25%),
+    linear-gradient(90deg, rgba(14, 20, 28, .5), transparent 16%, rgba(255, 255, 255, .06) 50%, transparent 84%, rgba(14, 20, 28, .5)),
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .07) 38%, transparent 46%, transparent 62%, rgba(255, 255, 255, .05) 68%, transparent 74%);
+}
+
+.techo {
+  border-radius: 0 0 50% 50% / 0 0 26px 26px;
+  height: 6.5%;
+}
+
+.piso {
+  border-radius: 50% 50% 0 0 / 30px 30px 0 0;
+  box-shadow: 0 -2px 0 rgba(30, 20, 10, .55), 0 -10px 18px rgba(20, 14, 6, .35);
+}
+
+/* Librero de parota al fondo, del lado izquierdo: se apoya en el piso, lejos, y se ve en ligera fuga. */
+.sala > .librero {
+  align-self: start;
+  background: linear-gradient(90deg, rgba(60, 38, 12, .38), transparent 9%, transparent 91%, rgba(60, 38, 12, .5)), var(--madera, linear-gradient(#b07a3f, #96622f));
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 220, .6), 0 30px 26px -14px rgba(20, 12, 4, .6), 18px 10px 30px -12px rgba(20, 12, 4, .45);
+  height: 78%;
+  margin: 3% 0 0 4px;
+  padding: 0 14px;
+  transform: perspective(1500px) rotateY(7deg);
+  transform-origin: 100% 60%;
+}
+
+.librero::after {
+  background: linear-gradient(90deg, rgba(40, 24, 6, .55), rgba(40, 24, 6, .2)), var(--madera, #9a6530);
+  width: 14px;
+}
+
+.librero-cornisa {
+  background: var(--ebano);
+  box-shadow: 0 5px 8px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .14);
+  flex: 0 0 14px;
+  margin: 0 -18px 12px;
+}
+
+.librero-base {
+  /* Zoclo de ebano. */
+  background: var(--ebano);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .1);
+  flex: 0 0 22px;
+  margin: 10px -14px 0;
+}
+
+.biblioteca {
+  --hueco: 204px;
+  --tablero: 11px;
+}
+
+.estante {
+  /* Fondo de parota en penumbra; cada entrepaño es un tablon de ebano con su canto iluminado y la sombra que arroja. */
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(20, 12, 4, .55) 0,
+      rgba(20, 12, 4, .2) 22px,
+      rgba(20, 12, 4, .06) 70px,
+      rgba(0, 0, 0, 0) var(--hueco),
+      #4a382b var(--hueco),
+      #2a1f17 calc(var(--hueco) + 3px),
+      #120c08 calc(var(--hueco) + var(--tablero))
+    ),
+    linear-gradient(90deg, rgba(30, 18, 4, .5), rgba(30, 18, 4, .12) 16%, rgba(30, 18, 4, .12) 84%, rgba(30, 18, 4, .5)),
+    var(--madera, linear-gradient(#b07a3f, #96622f));
+  background-attachment: local;
+  box-shadow: inset 8px 0 14px rgba(30, 18, 4, .45), inset -8px 0 14px rgba(30, 18, 4, .45), inset 0 6px 10px rgba(30, 18, 4, .4);
+  padding: 0 12px;
+}
+
+.estante-vacio {
+  color: #2a1c0c;
+  text-shadow: 0 1px 0 rgba(255, 244, 214, .6);
+}
+
+/* Libros a la escala del librero del fondo. */
+.libro {
+  --fondo-lomo:
+    linear-gradient(rgba(255, 255, 255, .30), rgba(0, 0, 0, .40)) 0 23px / 100% 5px no-repeat,
+    linear-gradient(rgba(255, 255, 255, .30), rgba(0, 0, 0, .40)) 0 calc(100% - 42px) / 100% 5px no-repeat,
+    linear-gradient(90deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, .10) 9%, rgba(0, 0, 0, .30) 12%, rgba(255, 255, 255, .26) 30%, rgba(255, 255, 255, .05) 54%, rgba(0, 0, 0, .26) 88%, rgba(0, 0, 0, .12) 91%, rgba(0, 0, 0, .66)),
+    var(--grano),
+    var(--lomo);
+  gap: 6px;
+  padding: 34px 0 9px;
+}
+
+.libro::before {
+  top: 11px;
+}
+
+.libro::after {
+  bottom: 50px;
+}
+
+.libro-nombre {
+  font-size: 10.5px;
+  margin-bottom: 26px;
+}
+
+.libro-cuenta {
+  font-size: 9px;
+  min-width: 17px;
+  padding: 3px 2px;
+}
+
+/* Escritorio de parota en primer plano: estamos sentados frente a el. La cubierta es un plano en fuga
+   (la veta corre hacia el fondo) con canto de ebano. */
+.mesa {
+  background: #1c140e;
+  box-shadow: none;
+  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+  height: 40%;
+  left: -1%;
+  overflow: hidden;
+  right: -1%;
+}
+
+.mesa-plano {
+  background:
+    linear-gradient(rgba(40, 24, 6, .5), transparent 14%, transparent 70%, rgba(255, 246, 220, .18)),
+    var(--madera, linear-gradient(#b07a3f, #96622f));
+  height: 330%;
+  left: -30%;
+  position: absolute;
+  right: -30%;
+  top: 4px;
+  transform: perspective(560px) rotateX(63deg);
+  transform-origin: 50% 0;
+}
+
+.mesa::after {
+  z-index: 1;
+}
+
+.decor {
+  bottom: calc(40% - 46px);
+}
+
+@media (max-width: 1080px) {
+  .sala > .librero {
+    height: calc(100dvh - 230px - var(--tabbar));
+    margin: 0;
+    transform: none;
+  }
+}
+
+/* El librero se asienta en el piso: baja hasta pisar la duela (un poco delante de la pared del fondo) y proyecta
+   su sombra de contacto y una sombra larga hacia el frente. */
+.sala > .librero {
+  height: calc(88% + 8px);
+  margin-top: 14px;
+}
+
+.librero::before {
+  background:
+    radial-gradient(ellipse 56% 100% at 50% 0, rgba(12, 7, 2, .78), rgba(12, 7, 2, .38) 45%, transparent 72%),
+    linear-gradient(rgba(12, 7, 2, .55), transparent 30%);
+  content: "";
+  filter: blur(5px);
+  height: 46px;
+  left: -7%;
+  pointer-events: none;
+  position: absolute;
+  right: -14%;
+  top: calc(100% - 4px);
+  transform: skewX(-18deg);
+  transform-origin: 50% 0;
+  z-index: -1;
+}
+
+/* El zoclo toca el piso: una linea de sombra justo en el apoyo. */
+.librero-base {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .1), inset 0 -5px 6px rgba(0, 0, 0, .6);
+}
+
+@media (max-width: 1080px) {
+  .sala > .librero {
+    margin-top: 0;
+  }
+
+  .librero::before {
+    display: none;
+  }
+}
+
+/* Sobre parota (madera media) el aviso del estante vacio va en letra clara. */
+.estante-vacio {
+  color: #f6ead2;
+  text-shadow: 0 1px 2px rgba(30, 16, 4, .8);
+}
+
+/* La veta de la parota se muestra a su tamaño real en el librero y un poco ampliada en la cubierta del escritorio. */
+.sala > .librero,
+.estante {
+  background-size: auto, auto, 900px 900px;
+}
+
+.sala > .librero {
+  background-size: auto, 900px 900px;
+}
+
+.mesa-plano {
+  background-size: auto, 1100px 1100px;
+}
+
+/* ============================================================================================
+   Estudio fotografico. La escena es una foto real del estudio (static/estudio/base.webp) con los
+   vidrios recortados: detras se ven las fotos del bosque con su nevada, bruma y luz. El librero de
+   parota va sobre la pared del fondo, con la misma fuga que la foto, y el libro antiguo descansa
+   sobre la cubierta del escritorio. Todo se coloca en porcentajes de la foto y se escala con --k
+   (ancho de la escena / 1243 px, lo pone estudio.js), asi nada se despega al cambiar el tamaño.
+   ============================================================================================ */
+
+.sala.escena .base,
+.sala.escena .frente {
+  display: none;
+}
+
+@media (min-width: 1081px) {
+  .sala.escena {
+    --k: 1;
+    aspect-ratio: 2180 / 1350;
+    background: #1d2a30;
+    display: block;
+    height: auto;
+    margin: 0 auto;
+    min-height: 0;
+    padding: 0;
+    width: min(100%, calc((100dvh - 178px) * 1.6148));
+  }
+
+  .sala.escena .base,
+  .sala.escena .frente {
+    display: block;
+    height: 100%;
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    transition: filter 3.6s ease-in-out;
+    width: 100%;
+  }
+
+  .sala.escena .base {
+    z-index: 1;
+  }
+
+  /* Con nevada afuera, la luz del estudio se enfria un poco para que interior y exterior casen. */
+  .sala.escena[data-ambiente="nieve"] .base,
+  .sala.escena[data-ambiente="nieve"] .frente {
+    filter: saturate(.86) brightness(.93) hue-rotate(-4deg);
+  }
+
+  .sala.escena .ventanal {
+    inset: 0;
+    z-index: 0;
+  }
+
+  .sala.escena .rayos,
+  .sala.escena .sombras {
+    z-index: 2;
+  }
+
+  /* Librero en la pared del fondo, con los colores del estudio de la foto: roble claro como el escritorio,
+     fondo de nogal y zoclo gris carbon. La pared baja hacia la derecha y el mueble lleva esa misma inclinacion.
+     Es un cuerpo con volumen: se le ve el costado derecho (el que da a la camara), la pared interior izquierda,
+     la cara de arriba de cada entrepaño y la sombra que arroja sobre la pared. */
+  .sala.escena > .librero {
+    --roble: #c9ac86;
+    --roble-luz: #dcc4a0;
+    --roble-sombra: #a2845e;
+    align-self: auto;
+    background:
+      repeating-linear-gradient(90deg, rgba(120, 90, 52, .1) 0 1px, transparent 1px 5px),
+      linear-gradient(90deg, #b39468, var(--roble) 22%, var(--roble-luz) 78%, #cdb28c);
+    border-radius: 2px;
+    box-shadow: inset 0 1px 0 rgba(255, 244, 222, .55), -18px 14px 28px rgba(46, 34, 20, .34), -4px 3px 8px rgba(46, 34, 20, .3);
+    /* Cornisa, dos entrepaños completos y zoclo: los 10 libros de "Recientes" caben sin recorrer. */
+    height: 468px;
+    left: 24.6%;
+    margin: 0;
+    padding: 0 12px;
+    position: absolute;
+    top: -3.2%;
+    transform: scale(var(--k)) skewY(10.2deg);
+    transform-origin: 0 0;
+    width: 316px;
+    z-index: 3;
+  }
+
+  /* Costado derecho, iluminado por la ventana, que se va hacia la pared. */
+  .sala.escena > .librero::after {
+    background: repeating-linear-gradient(90deg, rgba(120, 90, 52, .1) 0 1px, transparent 1px 5px), linear-gradient(90deg, var(--roble-luz), #efdcbd 55%, #c7ab83);
+    bottom: 0;
+    box-shadow: inset -1px 0 0 rgba(90, 66, 38, .5);
+    clip-path: none;
+    content: "";
+    left: 100%;
+    position: absolute;
+    right: auto;
+    top: 0;
+    transform: skewY(-36deg);
+    transform-origin: 0 0;
+    width: 17px;
+  }
+
+  .sala.escena > .librero::before {
+    display: none;
+  }
+
+  .sala.escena .librero-cornisa {
+    background: linear-gradient(var(--roble-luz), var(--roble) 60%, var(--roble-sombra));
+    box-shadow: 0 5px 9px rgba(30, 20, 8, .5);
+    margin: 0 -12px 0;
+  }
+
+  .sala.escena .librero-base {
+    background: linear-gradient(#3b3a38, #262524);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .12), inset 0 -5px 6px rgba(0, 0, 0, .55);
+    margin: 0 -12px 0;
+  }
+
+  .sala.escena .estante {
+    /* De arriba abajo en cada hueco: sombra del entrepaño de arriba, fondo de nogal, la cara superior del
+       entrepaño (se ve porque miramos desde arriba) y su canto al frente. A la izquierda, la pared interior. */
+    background:
+      linear-gradient(90deg, var(--roble-luz) 0, var(--roble) 11px, rgba(20, 12, 4, .6) 11px, rgba(20, 12, 4, 0) 34px),
+      linear-gradient(270deg, rgba(20, 12, 4, .5), rgba(20, 12, 4, 0) 16px),
+      repeating-linear-gradient(
+        to bottom,
+        rgba(20, 12, 4, .72) 0,
+        rgba(20, 12, 4, .3) 16px,
+        rgba(20, 12, 4, .06) 58px,
+        rgba(0, 0, 0, 0) calc(var(--hueco) - 13px),
+        #e2cba8 calc(var(--hueco) - 13px),
+        #cdb18a var(--hueco),
+        #b0916a var(--hueco),
+        #8f7250 calc(var(--hueco) + var(--tablero) - 2px),
+        #5f4a32 calc(var(--hueco) + var(--tablero))
+      ),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, .07) 0 1px, transparent 1px 6px, rgba(255, 255, 255, .03) 6px 7px, transparent 7px 13px),
+      linear-gradient(90deg, #6f5744, #846a55 40%, #7a614d 75%, #6a5341);
+    background-attachment: local, local, local, local, local;
+    box-shadow: inset 0 8px 12px rgba(20, 12, 4, .5);
+    padding: 0 9px 0 19px;
+  }
+
+  /* Los libros apoyan en el entrepaño y le hacen sombra; se les ve un poco el corte superior de las hojas. */
+  .sala.escena .libro {
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .34), inset 0 5px 3px rgba(0, 0, 0, .35), inset 0 -3px 4px rgba(0, 0, 0, .5), -5px 4px 6px rgba(20, 12, 4, .55), 0 2px 2px rgba(20, 12, 4, .6);
+  }
+
+  .sala.escena .frente {
+    z-index: 4;
+  }
+
+  /* El escritorio ya esta en la foto: esta capa solo sostiene el libro antiguo y el libro del paciente. */
+  .sala.escena > .escritorio {
+    display: block;
+    inset: 0;
+    perspective: none;
+    pointer-events: none;
+    position: absolute;
+    transition: background .4s var(--ease-out);
+    z-index: 5;
+  }
+
+  body.consultando .sala.escena > .escritorio {
+    background: rgba(10, 14, 20, .5);
+  }
+
+  .sala.escena .carpeta {
+    background: none;
+    inset: 3.5% 3%;
+    perspective: 2400px;
+    position: absolute;
+  }
+
+  body.consultando .sala.escena .carpeta {
+    background: none;
+  }
+
+  .sala.escena .libro-abierto {
+    pointer-events: auto;
+  }
+
+}
+
+@media (max-width: 1080px) {
+  .sala.escena {
+    background: linear-gradient(#cdb18a, #a98a62);
+  }
+
+  .sala.escena .ventanal,
+  .sala.escena .rayos,
+  .sala.escena .sombras {
+    display: none;
+  }
+}
+
+/* ---------- Indice del librero: Recientes, A-Z y Todos ---------- */
+
+.indice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin: 0 auto 10px;
+}
+
+.indice button {
+  border-radius: 8px;
+  font-size: 12px;
+  min-height: 30px;
+  min-width: 30px;
+  padding: 4px 6px;
+}
+
+.indice button.ancha {
+  padding: 4px 12px;
+}
+
+.indice button[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+/* Letra sin pacientes: se ve, para que el abecedario este completo, pero apagada. */
+.indice button:disabled {
+  opacity: .32;
+}
+
+/* El indice ocupa un renglon: la escena cede ese alto para seguir cabiendo en la pantalla. */
+@media (min-width: 1081px) {
+  .sala.escena {
+    width: min(100%, calc((100dvh - 220px) * 1.6148));
+  }
+}
+
+/* ---------- Biblioteca a pantalla completa ---------- */
+
+@media (min-width: 1081px) {
+  /* La escena ocupa toda la ventana bajo la barra de DocuMed; el titulo, el buscador y el indice flotan encima. */
+  .biblioteca {
+    height: calc(100dvh - var(--alto-barra, 58px));
+    max-width: none;
+    overflow: hidden;
+    padding: 0;
+    position: relative;
+  }
+
+  .sala.escena {
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    position: absolute;
+    z-index: 0;
+  }
+
+  .biblioteca-cabeza,
+  .indice {
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    background: rgba(255, 255, 255, .74);
+    border: 1px solid rgba(255, 255, 255, .6);
+    box-shadow: 0 6px 20px rgba(20, 24, 30, .18);
+    /* Panel sobre la ventana derecha: asi no tapa el librero, que esta en la pared del centro. */
+    left: 54%;
+    position: absolute;
+    right: 12px;
+    z-index: 2;
+  }
+
+  .biblioteca-cabeza {
+    align-items: center;
+    border-radius: 14px 14px 0 0;
+    flex-wrap: nowrap;
+    height: 44px;
+    margin: 0;
+    padding: 6px 14px;
+    top: 8px;
+  }
+
+  .biblioteca-cabeza > div:first-child {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+
+  .biblioteca-cabeza h2 {
+    font-size: 16px;
+    margin: 0;
+  }
+
+  .biblioteca-cabeza .hint {
+    margin: 0;
+  }
+
+  .biblioteca-cabeza .buscador input {
+    padding: 7px 10px;
+  }
+
+  .biblioteca-cabeza .buscador {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .indice button {
+    min-height: 26px;
+    min-width: 26px;
+    padding: 3px 5px;
+  }
+
+  .biblioteca-cabeza .buscador {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    min-width: min(100%, 360px);
+    white-space: nowrap;
+  }
+
+  .indice {
+    border-radius: 0 0 14px 14px;
+    border-top: 0;
+    justify-content: flex-start;
+    margin: 0;
+    padding: 4px 10px 8px;
+    top: 52px;
+  }
+
+  /* El libro del paciente se abre centrado en la parte visible de la escena, debajo del titulo y el indice. */
+  .sala.escena > .escritorio {
+    height: var(--vh, 100%);
+    inset: auto;
+    left: var(--vx, 0);
+    top: var(--vy, 0);
+    width: var(--vw, 100%);
+  }
+
+  .sala.escena .carpeta {
+    inset: calc(var(--cabeza, 110px) + 10px) 3% 2.5%;
+  }
+}
+
+/* ============================================================================================
+   Oficina ejecutiva. La escena es static/estudio/cuarto.webp (herramientas/armar_estudio.py): el
+   cuarto con el vidrio del ventanal recortado (detras pasan las fotos del bosque) y las repisas
+   del librero despejadas. Los libros de los pacientes son lomos de piel antigua (lomo-N.webp)
+   colocados sobre esas repisas; biblioteca.js calcula el sitio de cada uno en porcentajes de la
+   escena (--x, --y, --w, --h), siguiendo la perspectiva del mueble.
+   ============================================================================================ */
+
+.repisas {
+  align-items: flex-end;
+  background: linear-gradient(#6a4a33, #4d3423);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 6px;
+  padding: 22px 16px;
+}
+
+button.tomo,
+button.tomo:hover:not(:disabled),
+button.tomo:focus-visible,
+:root[data-tema="oscuro"] button.tomo,
+:root[data-tema="oscuro"] button.tomo:hover:not(:disabled),
+:root[data-tema="oscuro"] button.tomo:focus-visible {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: #dcbd78;
+}
+
+.tomo {
+  --ancho: 48;
+  aspect-ratio: var(--razon, .19);
+  border-radius: 0;
+  cursor: pointer;
+  /* La luz entra por el ventanal, a la izquierda: la sombra cae a la derecha y sobre la repisa. */
+  filter: saturate(.82) brightness(.86) drop-shadow(2px 1px 2px rgba(12, 7, 3, .6)) drop-shadow(0 1px 1px rgba(12, 7, 3, .7));
+  height: 190px;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  position: relative;
+  transform-origin: 50% 100%;
+  transition: transform .22s var(--ease-out, ease-out), filter .22s var(--ease-out, ease-out), opacity .2s ease-out;
+}
+
+.tomo img {
+  display: block;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  user-select: none;
+  width: 100%;
+}
+
+/* Penumbra bajo la repisa de arriba: la parte alta del lomo queda mas oscura. */
+.tomo::after {
+  background: linear-gradient(rgba(10, 6, 3, .5), rgba(10, 6, 3, .12) 26%, rgba(10, 6, 3, 0) 46%);
+  border-radius: 14% / 2.5%;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+/* Tejuelo: la pieza de piel oscura con filete dorado donde va grabado el nombre, a lo largo del lomo. */
+.tejuelo {
+  align-items: center;
+  background: linear-gradient(90deg, rgba(14, 8, 5, .86), rgba(30, 19, 12, .8) 50%, rgba(14, 8, 5, .88));
+  bottom: 19%;
+  box-shadow: inset 0 0 0 1px rgba(203, 168, 96, .75), inset 0 0 0 2px rgba(14, 8, 5, .5);
+  display: flex;
+  justify-content: center;
+  left: 13%;
+  overflow: hidden;
+  position: absolute;
+  right: 13%;
+  top: 29%;
+}
+
+.tomo-nombre {
+  color: #dcbd78;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.05;
+  max-height: 94%;
+  overflow: hidden;
+  text-align: center;
+  text-shadow: 0 0 1px rgba(0, 0, 0, .9), 0 1px 0 rgba(0, 0, 0, .7);
+  text-transform: uppercase;
+  transform: rotate(180deg);
+  writing-mode: vertical-rl;
+}
+
+.tejuelo.doble .tomo-nombre {
+  font-size: 11px;
+}
+
+/* Estados del expediente. Cinta dorada: actualizado hace poco. Marca roja: tramite pendiente. Atenuado: inactivo. */
+.tomo .cinta {
+  background: linear-gradient(90deg, #a57f33, #ecd28a 45%, #b48c3c);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .5);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  height: 15%;
+  left: 62%;
+  position: absolute;
+  top: -1%;
+  width: 20%;
+}
+
+.tomo .marca {
+  background: #b3261e;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 220, 200, .55), 0 1px 2px rgba(0, 0, 0, .6);
+  height: auto;
+  aspect-ratio: 1;
+  left: 36%;
+  position: absolute;
+  top: 87%;
+  width: 28%;
+}
+
+.tomo.atenuado {
+  filter: saturate(.35) brightness(.62) drop-shadow(2px 1px 2px rgba(12, 7, 3, .6));
+}
+
+.tomo.fuera {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .tomo:hover {
+    filter: saturate(1) brightness(1.08) drop-shadow(0 6px 10px rgba(12, 7, 3, .65));
+    transform: translateY(-4%) scale(1.9);
+    z-index: 6;
+  }
+}
+
+.tomo:focus-visible {
+  filter: saturate(1) brightness(1.08) drop-shadow(0 6px 10px rgba(12, 7, 3, .65));
+  outline: 2px solid #ecd28a;
+  outline-offset: 1px;
+  transform: translateY(-4%) scale(1.9);
+  z-index: 6;
+}
+
+.tomo:active {
+  transform: translateY(-2%) scale(1.82);
+}
+
+.poste {
+  display: none;
+}
+
+.repisas .estante-vacio {
+  background: rgba(20, 13, 8, .72);
+  border-radius: 10px;
+  color: #f3e6cc;
+  margin: 0;
+  padding: 12px 14px;
+}
+
+/* Ficha del lomo señalado. */
+.ficha {
+  background: rgba(24, 17, 12, .93);
+  border: 1px solid rgba(203, 168, 96, .55);
+  border-radius: 9px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .4);
+  color: #efe3cb;
+  display: grid;
+  font-size: 12px;
+  gap: 2px;
+  max-width: 260px;
+  padding: 8px 12px;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 3;
+}
+
+.ficha.hidden {
+  display: none;
+}
+
+.ficha strong {
+  color: #ecd28a;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ficha-estado.pendiente {
+  color: #ff9d8f;
+}
+
+.ficha-estado.reciente {
+  color: #ecd28a;
+}
+
+.ficha-estado.atenuado {
+  color: #b9b0a2;
+}
+
+.indice-pagina {
+  align-self: center;
+  font-size: 12px;
+  padding: 0 4px;
+}
+
+@media (min-width: 1081px) {
+  /* El vidrio del ventanal ocupa el tercio izquierdo de la escena: ahi, detras de la foto, va el bosque. */
+  .sala.escena .ventanal {
+    height: 100%;
+    inset: 0 auto auto 0;
+    width: 37.3%;
+  }
+
+  .sala.escena > .repisas {
+    background: none;
+    border-radius: 0;
+    display: block;
+    height: auto;
+    margin: 0;
+    width: auto;
+    inset: 0;
+    padding: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: 3;
+  }
+
+  .tomo {
+    aspect-ratio: auto;
+    height: var(--h);
+    left: var(--x);
+    pointer-events: auto;
+    position: absolute;
+    top: var(--y);
+    width: var(--w);
+  }
+
+  .tomo-nombre {
+    font-size: calc(var(--ancho) * var(--u, .44) * .5px);
+  }
+
+  .tejuelo.doble .tomo-nombre {
+    font-size: calc(var(--ancho) * var(--u, .44) * .33px);
+  }
+
+  /* Recargado en su vecino: gira sobre la esquina que toca la repisa. */
+  .tomo.recargado {
+    transform: rotate(-6deg);
+    transform-origin: 0 100%;
+  }
+
+  .tomo.recargado:hover,
+  .tomo.recargado:focus-visible {
+    transform: translateY(-4%) scale(1.9);
+    transform-origin: 50% 100%;
+  }
+
+  .poste {
+    background: linear-gradient(90deg, #171615, #2b2a28 45%, #121110);
+    display: block;
+    height: var(--h);
+    left: var(--x);
+    position: absolute;
+    top: var(--y);
+    width: var(--w);
+    z-index: 4;
+  }
+
+  .sala.escena[data-ambiente="nieve"] .repisas {
+    filter: saturate(.9) brightness(.95);
+  }
+
+  .repisas .estante-vacio {
+    left: 71%;
+    position: absolute;
+    top: 50%;
+    width: 22%;
+  }
+
+  /* Titulo, buscador e indice: un panel sobre el muro de concreto, entre la cortina y el librero. */
+  .biblioteca-cabeza,
+  .indice {
+    left: 46.5%;
+    right: auto;
+    transition: opacity .2s ease-out;
+    width: 21%;
+  }
+
+  .biblioteca-cabeza {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 6px;
+    height: 84px;
+    padding: 8px 12px;
+  }
+
+  .biblioteca-cabeza .buscador {
+    min-width: 0;
+  }
+
+  .biblioteca-cabeza .buscador input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .indice {
+    top: 92px;
+  }
+
+  body.consultando .biblioteca-cabeza,
+  body.consultando .indice {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sala.escena .carpeta {
+    inset: 2.5% 3%;
+  }
+}
+
+@media (max-width: 1080px) {
+  .sala.escena {
+    background: none;
+  }
+}
+
+:root[data-tema="oscuro"] .repisas {
+  filter: brightness(.62);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tomo {
+    transition: none;
+  }
+}
+
+/* ---------- Modo oscuro: el estudio de noche, con las luces LED calidas encendidas ----------
+   Una tira LED bajo cada entrepaño del librero ilumina los libros y otra, en el plafon, baña el muro de concreto.
+   Las luces estan siempre en la escena con opacidad 0: al cambiar de tema se encienden poco a poco. */
+.leds {
+  display: none;
+}
+
+@media (min-width: 1081px) {
+  .leds {
+    display: block;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transition: opacity 1.1s ease-out;
+    z-index: 2;
+  }
+
+  :root[data-tema="oscuro"] .leds {
+    opacity: 1;
+  }
+
+  /* Tira bajo el entrepaño: una linea muy brillante y su luz, que se abre y se apaga hacia abajo. */
+  .led {
+    background:
+      linear-gradient(rgba(255, 236, 196, 1) 0, rgba(255, 214, 150, .85) 2.5%, rgba(255, 188, 110, .42) 9%, rgba(255, 170, 84, .2) 38%, rgba(255, 160, 70, 0) 100%);
+    height: 15%;
+    left: 69.1%;
+    mix-blend-mode: screen;
+    position: absolute;
+    top: var(--y);
+    transform: skewY(var(--giro));
+    transform-origin: 0 0;
+    width: 26.6%;
+  }
+
+  /* El resplandor de cada tira sale un poco del mueble. */
+  .led::after {
+    background: radial-gradient(ellipse at 50% 0, rgba(255, 196, 120, .38), rgba(255, 180, 100, 0) 70%);
+    content: "";
+    height: 60%;
+    inset: -8% -6% auto;
+    position: absolute;
+  }
+
+  /* Luz indirecta del plafon sobre el muro y el respaldo de la silla, y un reflejo calido en el escritorio. */
+  .bano {
+    background:
+      radial-gradient(ellipse 34% 62% at 53% 0, rgba(255, 198, 124, .5), rgba(255, 180, 100, 0) 100%),
+      radial-gradient(ellipse 30% 22% at 84% 98%, rgba(255, 190, 120, .22), rgba(255, 180, 100, 0) 100%),
+      linear-gradient(rgba(255, 190, 116, .2), rgba(255, 180, 100, 0) 45%);
+    inset: 0 0 0 37.5%;
+    mix-blend-mode: screen;
+    position: absolute;
+  }
+
+  /* El cuarto baja de luz y toma el tono calido de los LED; afuera es de noche. */
+  :root[data-tema="oscuro"] .biblioteca .sala.escena .base {
+    filter: brightness(.46) sepia(.32) saturate(1.25);
+    transition: filter 1.1s ease-out;
+  }
+
+  :root[data-tema="oscuro"] .biblioteca .sala.escena .ventanal {
+    filter: brightness(.3) saturate(.6) hue-rotate(10deg);
+  }
+
+  /* Los libros quedan bajo la tira: iluminados, con el canto de arriba mas claro en vez de en penumbra. */
+  :root[data-tema="oscuro"] .biblioteca .sala.escena > .repisas {
+    filter: brightness(.94) sepia(.12);
+  }
+
+  :root[data-tema="oscuro"] .tomo::after {
+    background: linear-gradient(rgba(255, 206, 140, .42), rgba(255, 190, 120, .1) 30%, rgba(10, 6, 3, .28) 100%);
+    mix-blend-mode: soft-light;
+  }
+
+  :root[data-tema="oscuro"] .poste {
+    filter: brightness(.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leds {
+    transition: none;
+  }
+}
+
+/* ---------- Tira del buscador: una sola barra, movil, con el abecedario plegado ---------- */
+.tira {
+  align-items: center;
+  background: rgba(255, 255, 255, .8);
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(20, 24, 30, .18);
+  display: flex;
+  gap: 4px;
+  margin: 0 auto 10px;
+  max-width: 420px;
+  padding: 4px 6px;
+  position: relative;
+}
+
+.tira input {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  flex: 1;
+  font-size: 13px;
+  min-height: 0;
+  min-width: 0;
+  padding: 5px 6px;
+}
+
+.tira button {
+  border-radius: 999px;
+  font-size: 12px;
+  min-height: 28px;
+  min-width: 28px;
+  padding: 3px 9px;
+}
+
+.tira .tira-asa {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  cursor: grab;
+  display: none;
+  font-size: 15px;
+  opacity: .6;
+  padding: 3px 4px;
+  touch-action: none;
+}
+
+.tira.moviendo .tira-asa {
+  cursor: grabbing;
+}
+
+.tira .tira-indice {
+  white-space: nowrap;
+}
+
+.tira-paginas {
+  align-items: center;
+  display: flex;
+  font-size: 12px;
+  gap: 3px;
+}
+
+.tira-paginas:empty {
+  display: none;
+}
+
+.tira-panel {
+  background: rgba(255, 255, 255, .94);
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 14px;
+  box-shadow: 0 10px 26px rgba(20, 24, 30, .24);
+  left: 0;
+  padding: 8px 10px 10px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  transform-origin: 50% 0;
+  z-index: 5;
+}
+
+.tira-panel.hidden {
+  display: none;
+}
+
+@starting-style {
+  .tira-panel {
+    opacity: 0;
+    transform: scale(.97);
+  }
+}
+
+.tira-panel {
+  transition: opacity .16s var(--ease-out, ease-out), transform .16s var(--ease-out, ease-out);
+}
+
+.tira-panel .hint {
+  margin: 0 0 6px;
+}
+
+.biblioteca .tira .indice,
+:root[data-tema="oscuro"] .biblioteca .tira .indice {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  justify-content: flex-start;
+  left: auto;
+  margin: 0;
+  padding: 0;
+  position: static;
+  top: auto;
+  width: auto;
+}
+
+:root[data-tema="oscuro"] .tira,
+:root[data-tema="oscuro"] .tira-panel {
+  background: rgba(16, 18, 22, .82);
+  border-color: rgba(255, 255, 255, .12);
+}
+
+@media (min-width: 1081px) {
+  .tira {
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    left: 46.5%;
+    margin: 0;
+    position: absolute;
+    top: 10px;
+    transition: opacity .2s ease-out;
+    width: 340px;
+    z-index: 2;
+  }
+
+  .tira .tira-asa {
+    display: block;
+  }
+
+  body.consultando .tira {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* ---------- Tablet vertical y telefono: sin escena, el librero ocupa la pantalla ---------- */
+@media (max-width: 1080px) {
+  .biblioteca {
+    padding: 12px;
+  }
+
+  .tira {
+    max-width: none;
+  }
+
+  .sala.escena {
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: block;
+    margin: 0;
+    min-height: 0;
+    padding: 0;
+    width: auto;
+  }
+
+  /* Cada renglon de libros descansa en su entrepaño: el fondo repite hueco y tabla al paso de los renglones. */
+  .sala.escena > .repisas {
+    --alto-libro: 168px;
+    --tabla: 12px;
+    background:
+      repeating-linear-gradient(to bottom,
+        rgba(20, 12, 6, .5) 0, rgba(20, 12, 6, 0) 40px, rgba(20, 12, 6, 0) calc(var(--alto-libro) + 14px),
+        #a9774e calc(var(--alto-libro) + 14px), #7d5334 calc(var(--alto-libro) + 14px + var(--tabla) - 3px),
+        #3d2717 calc(var(--alto-libro) + 14px + var(--tabla))),
+      linear-gradient(90deg, #5f4130, #6f4d38 50%, #5a3d2c);
+    border: 8px solid #8a5c3b;
+    border-radius: 6px;
+    box-shadow: 0 8px 22px rgba(30, 20, 10, .28);
+    gap: calc(var(--tabla) + 14px) 5px;
+    min-height: calc(var(--alto-libro) + 14px + var(--tabla));
+    padding: 14px 10px var(--tabla);
+    width: auto;
+  }
+
+  .sala.escena .tomo {
+    height: var(--alto-libro);
+  }
+
+  .tomo-nombre {
+    font-size: 13px;
+  }
+
+  .tejuelo.doble .tomo-nombre {
+    font-size: 10px;
+  }
+
+  .ficha {
+    display: none;
+  }
+}
+
+/* Traer la hoja llena de Google: misma pastilla que los enlaces, como accion. */
+.registro .enlaces .traer-hoja {
+  background: var(--brand);
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+}
+
+.registro .enlaces .traer-hoja:disabled {
+  cursor: progress;
+  opacity: .65;
+}
+
+:root[data-tema="oscuro"] .registro .enlaces .traer-hoja {
+  color: #111;
+}

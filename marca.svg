@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DocuMed">
+  <title>DocuMed</title>
+  <path d="M15 5h22.5L54 21.5V51a8 8 0 0 1-8 8H15a8 8 0 0 1-8-8V13a8 8 0 0 1 8-8z" fill="#0D4771"/>
+  <path d="M37.5 5v11.5a5 5 0 0 0 5 5H54z" fill="#7FB4E2"/>
+  <path d="M14 39h8.5l4.2-9.5 6.3 17 5.2-12.5 2.8 5h8.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="49.5" cy="39" r="2.6" fill="#B1D06D"/>
+</svg>

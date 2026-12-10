@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <script src="/registrar-sw.js"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="DocuMed" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icono-180.png" />
+    <title>DocuMed - Consentimiento informado</title>
+    <link rel="icon" type="image/svg+xml" href="/marca.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/modulos.css" />
+    <link rel="stylesheet" href="/tema.css" />
+    <script src="/tema.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="/marca.svg" alt="DocuMed" />
+        <div>
+          <p class="eyebrow">Procesamiento local/offline</p>
+          <h1>DocuMed</h1>
+        </div>
+      </div>
+      <nav class="modulos-nav" aria-label="Módulos"></nav>
+      <div class="topbar-actions">
+        <div class="status" id="status">Listo</div>
+        <button type="button" id="saveDoc" class="pill-button">Guardar</button>
+        <button type="button" id="printDoc" class="primary">Imprimir<span class="solo-ancho">&nbsp;/ guardar PDF</span></button>
+      </div>
+    </header>
+
+    <main class="layout modulo-layout">
+      <div class="column side">
+        <section class="panel">
+          <h2>1. Origen de los datos</h2>
+          <label>Paciente guardado (desde Informe médico)
+            <select id="patientSelect"></select>
+          </label>
+          <p class="hint">Trae nombre, diagnóstico y, si ya tiene indicaciones, el esquema. También puedes llegar aquí desde la ventana de Informes con los datos de la nota.</p>
+          <hr class="separador" />
+          <label>Consentimientos guardados
+            <select id="savedSelect"></select>
+          </label>
+          <div class="row actions">
+            <button type="button" id="loadSaved">Abrir</button>
+            <button type="button" id="newDoc">Nuevo</button>
+            <button type="button" id="blankDoc" title="Deja los datos del paciente en blanco para llenarlos a mano">Formato en blanco</button>
+            <button type="button" id="deleteDoc" class="hidden">Eliminar</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>2. Paciente</h2>
+          <div class="grid two">
+            <label class="wide">Nombre del paciente<input id="patient_full_name" /></label>
+            <label class="wide">Domicilio<input id="patient_address" /></label>
+            <label>Identificación<input id="patient_identification" placeholder="INE, pasaporte…" /></label>
+            <label>Teléfono<input id="patient_phone" inputmode="tel" /></label>
+            <label>Fecha<input id="doc_date" type="date" /></label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>3. Tratamiento</h2>
+          <div class="grid two">
+            <label class="wide">Médico tratante<select id="doctorSelect"></select></label>
+            <label class="wide">Diagnóstico<input id="diagnosis" /></label>
+            <label class="wide">Esquema de tratamiento propuesto<input id="scheme_name" /></label>
+            <label class="wide">Tipo de tratamiento (en el texto de efectos secundarios)<input id="treatment_kind" /></label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>4. Efectos secundarios informados</h2>
+          <label>Un riesgo por renglón
+            <textarea id="risks" rows="10"></textarea>
+          </label>
+          <div class="row actions">
+            <button type="button" id="resetRisks">Volver a la lista habitual</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>5. Firmas</h2>
+          <div class="grid two">
+            <label class="wide">Familiar o testigo 1<input id="witness1" /></label>
+            <label class="wide">Familiar o testigo 2<input id="witness2" /></label>
+          </div>
+          <label class="check" style="margin-top:12px"><input type="checkbox" id="use_signature" />Incluir la firma guardada del médico</label>
+        </section>
+
+        <section class="panel" id="signPanel">
+          <h2>6. Firma electrónica</h2>
+          <p class="hint">Cada firmante recibe una liga personal para leer el consentimiento y firmarlo desde su teléfono. El documento se envía con la firma guardada del médico tratante.</p>
+          <div class="grid two">
+            <label class="wide">Correo del paciente<input id="patient_email" type="email" autocomplete="off" /></label>
+            <label class="wide">Correo del familiar o testigo 1<input id="witness1_email" type="email" autocomplete="off" /></label>
+            <label class="wide">Correo del familiar o testigo 2<input id="witness2_email" type="email" autocomplete="off" /></label>
+          </div>
+          <label class="check" style="margin-top:12px"><input type="checkbox" id="sendEmails" checked />Enviar las ligas por correo (con el PDF adjunto)</label>
+          <div class="row actions">
+            <button type="button" id="sendToSign" class="primary">Enviar a firma electrónica</button>
+            <button type="button" id="checkSigns" class="hidden">Revisar firmas</button>
+          </div>
+          <p class="hint hidden" id="signOff">La firma electrónica necesita la conexión con Google, que no está configurada en este equipo (en DocuMed portátil se envía desde la Mac). Puedes imprimir el consentimiento y firmarlo en papel.</p>
+          <div id="signStatus" class="firmas-estado"></div>
+          <a id="signedLink" class="download hidden" target="_blank" rel="noreferrer">Abrir documento firmado (PDF)</a>
+        </section>
+      </div>
+
+      <div class="column main">
+        <section class="panel preview-doc">
+          <div class="section-head">
+            <div>
+              <h2>Vista previa</h2>
+              <p>Lo que quede vacío sale como línea para llenarse a mano.</p>
+            </div>
+          </div>
+          <div class="hoja-marco" id="paperFrame">
+            <article class="hoja consentimiento" id="paper"></article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="/nav.js"></script>
+    <script src="/comun.js"></script>
+    <script src="/consentimiento.js"></script>
+  </body>
+</html>

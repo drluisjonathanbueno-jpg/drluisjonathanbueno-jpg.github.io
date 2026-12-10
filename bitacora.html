@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <script src="/registrar-sw.js"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="DocuMed" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icono-180.png" />
+    <title>DocuMed - Bitácora de tratamiento</title>
+    <link rel="icon" type="image/svg+xml" href="/marca.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/modulos.css" />
+    <link rel="stylesheet" href="/tema.css" />
+    <script src="/tema.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="/marca.svg" alt="DocuMed" />
+        <div>
+          <p class="eyebrow">Procesamiento local/offline</p>
+          <h1>DocuMed</h1>
+        </div>
+      </div>
+      <nav class="modulos-nav" aria-label="Módulos"></nav>
+      <div class="topbar-actions">
+        <div class="status" id="status">Listo</div>
+        <button type="button" id="saveDoc" class="pill-button">Guardar</button>
+        <button type="button" id="printDoc" class="primary">Imprimir<span class="solo-ancho">&nbsp;/ guardar PDF</span></button>
+      </div>
+    </header>
+
+    <main class="layout modulo-layout">
+      <div class="column side">
+        <section class="panel">
+          <h2>1. Origen de la bitácora</h2>
+          <label>Indicaciones médicas guardadas
+            <select id="indicacionSelect"></select>
+          </label>
+          <div class="row actions">
+            <button type="button" id="loadIndicacion" class="primary">Cargar datos del tratamiento</button>
+          </div>
+          <p class="hint">Al elegirlas se cargan solas: paciente, esquema, ciclo, somatometría y medicamentos con dosis, dilución, tiempo y días. Lo que no se encuentre queda marcado para que lo escribas.</p>
+          <hr class="separador" />
+          <label>Bitácoras guardadas
+            <select id="savedSelect"></select>
+          </label>
+          <div class="row actions">
+            <button type="button" id="loadSaved">Abrir</button>
+            <button type="button" id="newDoc">Nueva</button>
+            <button type="button" id="duplicateDoc" class="hidden" title="Crea una bitácora nueva con este paciente y tratamiento para el siguiente ciclo; esta queda como está">Siguiente ciclo</button>
+            <button type="button" id="deleteDoc" class="hidden">Eliminar</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>2. Paciente y tratamiento</h2>
+          <div class="grid two">
+            <label class="wide">Médico tratante<select id="doctorSelect"></select></label>
+            <label class="wide">Recuperar datos de un paciente guardado<select id="patientSelect"></select></label>
+            <label class="wide">Nombre del paciente<input id="patient_full_name" /></label>
+            <label>Fecha de nacimiento<input id="patient_birth_date" placeholder="dd/mm/aaaa" /></label>
+            <label>Edad<input id="patient_age" inputmode="numeric" /></label>
+            <label class="wide">Diagnóstico<input id="diagnosis" /></label>
+            <label>Etapa TNM<input id="stage" placeholder="IV" /></label>
+            <label>No. de línea<input id="line_number" inputmode="numeric" /></label>
+            <label class="wide">Esquema de QT<input id="scheme_name" /></label>
+            <label>No. de ciclo<input id="cycle_number" inputmode="numeric" /></label>
+            <label>Objetivo
+              <select id="goal"><option value="">Sin indicar</option><option>Curativo</option><option>Neoadyuvante</option><option>Adyuvante</option><option>Paliativo</option></select>
+            </label>
+            <label class="wide">Comórbidos<input id="comorbidities" /></label>
+            <label class="wide">Alergias<input id="allergies" /></label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>3. Somatometría y valoración</h2>
+          <div class="grid three">
+            <label>Peso (kg)<input id="weight" inputmode="decimal" /></label>
+            <label>Talla (m)<input id="height" inputmode="decimal" /></label>
+            <label>SC (m²)<input id="bsa" readonly /></label>
+            <label>ECOG
+              <select id="ecog"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+            </label>
+            <label class="c2">Riesgo de caídas
+              <select id="fall_risk"><option value="">Sin valorar</option><option>Bajo</option><option>Medio</option><option>Alto</option></select>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>4. Fechas de aplicación</h2>
+          <div class="grid two">
+            <label>Fecha de la hoja<input id="doc_date" type="date" /></label>
+            <label>Primer día de aplicación<input id="first_date" type="date" /></label>
+            <label>Días de aplicación en este ciclo<input id="day_count" type="number" min="1" max="8" /></label>
+          </div>
+          <p class="hint">Los días salen de "Días del ciclo" de cada medicamento, seguidos (1-5) o salteados (1, 8, 15), hasta 8 días por ciclo. Cada fecha se cuenta desde el primer día de aplicación (día 1) y puedes corregirla.</p>
+          <div id="dateRows" class="cal-rows"></div>
+        </section>
+
+        <section class="panel">
+          <h2>5. Medicamentos</h2>
+          <p class="hint">En "Días" indica en qué días del ciclo se aplica (ej. 1-5 o 1,3,5); la dosis se anota bajo esas fechas.</p>
+          <p class="aviso-faltan hidden" id="medsAviso" role="status"></p>
+          <div id="meds"></div>
+          <button type="button" id="addMed">Agregar medicamento</button>
+        </section>
+
+        <section class="panel" id="signosPanel">
+          <h2>6. Registro de enfermería durante la infusión</h2>
+          <p class="hint">Captura aquí los signos y los datos de enfermería, durante el tratamiento o después, para pacientes ya tratados. La gráfica se traza sola y todo se guarda automáticamente. Si después traes la hoja de Google, lo que venga lleno se agrega sin borrar lo capturado aquí.</p>
+          <div class="signos-dias" id="signosDias"></div>
+          <div class="signos-tabla-marco"><table class="signos-tabla" id="signosTabla"></table></div>
+          <div id="signosGrafica"></div>
+          <div id="capturaEnfermeria" class="captura-enfermeria"></div>
+        </section>
+
+        <section class="panel">
+          <h2>7. Hoja en Google Sheets</h2>
+          <div id="googleBox">
+            <ol class="pasos">
+              <li>Asigna al enfermero: la hoja se crea en tu Google Drive y se le comparte para que la llene.</li>
+              <li>Durante la quimioterapia el enfermero captura signos vitales y anotaciones (celdas amarillas).</li>
+              <li>Al terminar, trae la hoja llena: se guarda en PDF en la Biblioteca del paciente.</li>
+            </ol>
+            <label>Enfermero que llenará la hoja de signos
+              <select id="nurseSelect"></select>
+            </label>
+            <div class="row actions">
+              <button type="button" id="assignNurse" class="primary">Asignar enfermero y compartir hoja</button>
+              <button type="button" id="createGoogle">Crear hoja sin asignar</button>
+            </div>
+            <a id="googleLink" class="download hidden" target="_blank" rel="noreferrer">Abrir en Google Sheets</a>
+            <details class="modo-manual" id="nursesBox">
+              <summary>Enfermeros registrados</summary>
+              <div id="nurseList" class="catalogo"></div>
+              <div class="grid two">
+                <label>Nombre<input id="nurseName" autocomplete="off" /></label>
+                <label>Correo electrónico de Gmail<input id="nurseEmail" type="email" placeholder="nombre@gmail.com" autocomplete="off" /></label>
+                <label>Cédula profesional<input id="nurseLicense" inputmode="numeric" autocomplete="off" /></label>
+              </div>
+              <div class="row actions">
+                <button type="button" id="addNurse">Agregar enfermero</button>
+                <button type="button" id="cancelNurse" class="hidden">Cancelar</button>
+              </div>
+              <p class="hint">El correo debe ser el de su cuenta de Google: con él abre la hoja y Google le avisa cuando se la compartes.</p>
+            </details>
+            <div class="row actions">
+              <button type="button" id="collectGoogle" class="hidden">Traer hoja llena y guardarla en la Biblioteca (PDF)</button>
+            </div>
+          </div>
+          <p class="hint hidden" id="googleOff">La conexión con Google Sheets no está configurada en este equipo. En DocuMed portátil (iPad) la hoja de Google y el archivo de Excel se hacen desde la Mac; aquí puedes capturar los signos e imprimir la bitácora.</p>
+          <p class="hint" id="filledStatus">Aún no hay hoja llena.</p>
+          <details data-requiere-mac class="modo-manual">
+            <summary>Modo sin conexión (archivo de Excel)</summary>
+            <p class="hint">Genera el archivo, súbelo tú a Google Drive y, cuando esté lleno, descárgalo como Excel y súbelo aquí. En este modo la Biblioteca guarda el Excel, no un PDF.</p>
+            <div class="row actions">
+              <button type="button" id="makeSheet">Generar archivo (.xlsx)</button>
+              <a id="sheetLink" class="download hidden" download>Descargar hoja (.xlsx)</a>
+            </div>
+            <label class="file-button" id="filledButton">
+              Subir hoja llena por enfermería
+              <input id="filledInput" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+            </label>
+          </details>
+        </section>
+
+        <section class="panel">
+          <h2>8. Unidad de aplicación y firma</h2>
+          <label>Datos de contacto de la unidad (hoja membretada UMO)<input id="clinic" /></label>
+          <label class="check" style="margin-top:12px"><input type="checkbox" id="use_signature" />Llenar la firma con la firma guardada del médico</label>
+          <p class="hint" id="signatureHint"></p>
+        </section>
+      </div>
+
+      <div class="column main">
+        <section class="panel preview-doc">
+          <div class="section-head">
+            <div>
+              <h2>Vista previa</h2>
+              <p>Una hoja tamaño carta de registro de enfermería por cada día de aplicación y una de anotaciones médicas del ciclo.</p>
+            </div>
+          </div>
+          <div class="hoja-marco" id="paperFrame">
+            <div id="paper"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="/nav.js"></script>
+    <script src="/comun.js"></script>
+    <script src="/bitacora.js"></script>
+  </body>
+</html>
