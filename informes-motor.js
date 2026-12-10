@@ -481,9 +481,127 @@ const InformesMotor = (() => {
 
   /* ---------- Word (.docx) sin python-docx ---------- */
 
+  // Descompresion "deflate" escrita aqui mismo: no depende de que el navegador del iPad traiga DecompressionStream.
+  function inflarJs(entrada) {
+    let pos = 0;
+    let bits = 0;
+    let cuenta = 0;
+    let salida = new Uint8Array(Math.max(1024, entrada.length * 4));
+    let largo = 0;
+    const asegurar = (n) => {
+      if (largo + n <= salida.length) return;
+      const mayor = new Uint8Array(Math.max(salida.length * 2, largo + n));
+      mayor.set(salida.subarray(0, largo));
+      salida = mayor;
+    };
+    const bit = (n) => {
+      while (cuenta < n) {
+        if (pos >= entrada.length) throw new Error("el Word está incompleto o dañado");
+        bits |= entrada[pos++] << cuenta;
+        cuenta += 8;
+      }
+      const v = bits & ((1 << n) - 1);
+      bits >>>= n;
+      cuenta -= n;
+      return v;
+    };
+    const tabla = (longitudes) => {
+      const cuantos = new Uint16Array(16);
+      for (const l of longitudes) cuantos[l] += 1;
+      cuantos[0] = 0;
+      const desde = new Uint16Array(16);
+      for (let i = 1; i < 16; i += 1) desde[i] = desde[i - 1] + cuantos[i - 1];
+      const simbolos = new Uint16Array(longitudes.length);
+      longitudes.forEach((l, s) => { if (l) simbolos[desde[l]++] = s; });
+      return { cuantos, simbolos };
+    };
+    const decodificar = ({ cuantos, simbolos }) => {
+      let codigo = 0;
+      let primero = 0;
+      let indice = 0;
+      for (let l = 1; l < 16; l += 1) {
+        codigo |= bit(1);
+        const n = cuantos[l];
+        if (codigo - n < primero) return simbolos[indice + (codigo - primero)];
+        indice += n;
+        primero += n;
+        primero <<= 1;
+        codigo <<= 1;
+      }
+      throw new Error("el Word está dañado");
+    };
+    const BASE_LARGO = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+    const EXTRA_LARGO = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+    const BASE_DIST = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+    const EXTRA_DIST = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+    const ORDEN = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+    let fijas = null;
+    let ultimo = 0;
+    while (!ultimo) {
+      ultimo = bit(1);
+      const tipo = bit(2);
+      if (tipo === 0) {
+        bits = 0;
+        cuenta = 0;
+        const n = entrada[pos] | (entrada[pos + 1] << 8);
+        pos += 4;
+        asegurar(n);
+        salida.set(entrada.subarray(pos, pos + n), largo);
+        largo += n;
+        pos += n;
+        continue;
+      }
+      let literales;
+      let distancias;
+      if (tipo === 1) {
+        if (!fijas) {
+          const l = new Array(288).fill(8, 0, 144).fill(9, 144, 256).fill(7, 256, 280).fill(8, 280, 288);
+          fijas = [tabla(l), tabla(new Array(30).fill(5))];
+        }
+        [literales, distancias] = fijas;
+      } else if (tipo === 2) {
+        const hlit = bit(5) + 257;
+        const hdist = bit(5) + 1;
+        const hclen = bit(4) + 4;
+        const largosCodigo = new Array(19).fill(0);
+        for (let i = 0; i < hclen; i += 1) largosCodigo[ORDEN[i]] = bit(3);
+        const tablaCodigo = tabla(largosCodigo);
+        const largos = [];
+        while (largos.length < hlit + hdist) {
+          const s = decodificar(tablaCodigo);
+          if (s < 16) largos.push(s);
+          else if (s === 16) { const previo = largos[largos.length - 1]; for (let r = bit(2) + 3; r > 0; r -= 1) largos.push(previo); }
+          else if (s === 17) for (let r = bit(3) + 3; r > 0; r -= 1) largos.push(0);
+          else for (let r = bit(7) + 11; r > 0; r -= 1) largos.push(0);
+        }
+        literales = tabla(largos.slice(0, hlit));
+        distancias = tabla(largos.slice(hlit));
+      } else {
+        throw new Error("el Word está dañado");
+      }
+      for (;;) {
+        const s = decodificar(literales);
+        if (s < 256) { asegurar(1); salida[largo++] = s; continue; }
+        if (s === 256) break;
+        const i = s - 257;
+        const n = BASE_LARGO[i] + bit(EXTRA_LARGO[i]);
+        const d = decodificar(distancias);
+        const atras = BASE_DIST[d] + bit(EXTRA_DIST[d]);
+        asegurar(n);
+        for (let k = 0; k < n; k += 1, largo += 1) salida[largo] = salida[largo - atras];
+      }
+    }
+    return salida.slice(0, largo);
+  }
+
   async function inflar(bytes) {
-    const flujo = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-    return new Uint8Array(await new Response(flujo).arrayBuffer());
+    try {
+      return inflarJs(bytes);
+    } catch (error) {
+      if (typeof DecompressionStream === "undefined") throw error;
+      const flujo = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(flujo).arrayBuffer());
+    }
   }
 
   // Lee un archivo de dentro de un ZIP (el .docx es un ZIP).
@@ -996,7 +1114,7 @@ const InformesMotor = (() => {
     };
   }
 
-  return { leerDocx, leerNota, llenarInforme, infoPdf, partesDeFecha, identidad, espacios };
+  return { leerDocx, leerNota, llenarInforme, infoPdf, partesDeFecha, identidad, espacios, inflarJs };
 })();
 
 if (typeof module !== "undefined") module.exports = InformesMotor;

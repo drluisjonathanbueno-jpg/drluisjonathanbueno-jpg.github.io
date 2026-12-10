@@ -3,7 +3,7 @@
 // Asi las pantallas de DocuMed funcionan igual, sin internet y sin otro equipo encendido.
 // herramientas/portatil.py llena VERSION, PRECACHE y PAGINAS al armar la version portatil.
 
-const VERSION = "8445a811cd69";
+const VERSION = "e2c195a1cd97";
 const PRECACHE = ["/", "/app.js", "/biblioteca.css", "/biblioteca.js", "/bitacora.html", "/bitacora.js", "/bosque/bosque-verde.jpg", "/bosque/escarcha-amanecer.jpg", "/bosque/escarcha-sendero.jpg", "/bosque/pinar-panorama.jpg", "/bosque/pinos-contraluz.jpg", "/cie10.js", "/comun.js", "/consentimiento.html", "/consentimiento.js", "/cotizacion.js", "/dictado.js", "/estudio/base.webp", "/estudio/cuarto.webp", "/estudio/frente.webp", "/estudio/lomo-1.webp", "/estudio/lomo-2.webp", "/estudio/lomo-3.webp", "/estudio/lomo-4.webp", "/estudio/lomo-5.webp", "/estudio.js", "/fuentes/CARLITO-LICENCIA.txt", "/fuentes/INTER-LICENCIA.txt", "/fuentes/carlito-cursiva.ttf", "/fuentes/carlito-negrita-cursiva.ttf", "/fuentes/carlito-negrita.ttf", "/fuentes/carlito.ttf", "/fuentes/inter-variable-ext.woff2", "/fuentes/inter-variable.woff2", "/icono-180.png", "/icono-512.png", "/indicaciones.html", "/indicaciones.js", "/informes-motor.js", "/inventario.js", "/logo.png", "/manifest.json", "/marca.svg", "/membrete/consent_pie_angeles.png", "/membrete/consent_pie_umo.png", "/membrete/logo_derecho.png", "/membrete/logo_izquierdo.jpeg", "/membrete/logo_pie.png", "/membrete/umo_figura_abajo.png", "/membrete/umo_figura_arriba.png", "/membrete/umo_logo.jpg", "/modulos.css", "/nav.js", "/plantillas/atlas.json", "/plantillas/axa.json", "/plantillas/bx_plus.json", "/plantillas/gnp.json", "/plantillas/indice.json", "/plantillas/mapfre.json", "/plantillas/metlife.json", "/plantillas/pdf/ATLAS%20INF%20MEDICO%20FF284%2001-2022.pdf", "/plantillas/pdf/Axa%20Informe%20Medico.pdf", "/plantillas/pdf/BX%2B%20informe%20medico.pdf", "/plantillas/pdf/GNP%20Informe-Medico.pdf", "/plantillas/pdf/MAPFRE%20Informe%20Medico.pdf", "/plantillas/pdf/MetLife%20Informe%20Medico.pdf", "/plantillas/pdf/Plan%20Seguro%20Informe%20Medico.pdf", "/plantillas/pdf/Seguros%20Monterrey%20NYL%20Informe%20Medico.pdf", "/plantillas/plan_seguro.json", "/plantillas/seguros_monterrey.json", "/plantillas/sin_informe.json", "/registrar-sw.js", "/respaldo.html", "/respaldo.js", "/resumen.js", "/styles.css", "/tema.css", "/tema.js", "/vendor/pdf-lib.min.js"];
 const PAGINAS = ["/", "/indicaciones.html", "/bitacora.html", "/consentimiento.html", "/respaldo.html"];
 const CACHE = `documed-${VERSION}`;
@@ -94,7 +94,51 @@ function espacios(texto) {
 }
 
 const ahora = () => new Date().toISOString().slice(0, 19);
-const nuevoId = () => crypto.randomUUID().replace(/-/g, "");
+const nuevoId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+// Formularios con archivos (multipart) leidos aqui mismo: en el iPad, Safari falla a veces con request.formData()
+// dentro del service worker. Devuelve un objeto con .get(nombre) como FormData (archivos como File).
+async function leerFormulario(pedido) {
+  const tipo = pedido.headers.get("Content-Type") || "";
+  const limite = (tipo.match(/boundary=(?:"([^"]+)"|([^;]+))/i) || []).slice(1).find(Boolean);
+  if (!limite) return pedido.formData();
+  const bytes = new Uint8Array(await pedido.arrayBuffer());
+  const separador = new TextEncoder().encode(`--${limite}`);
+  const buscar = (desde) => {
+    for (let i = desde; i <= bytes.length - separador.length; i += 1) {
+      let igual = true;
+      for (let j = 0; j < separador.length; j += 1) if (bytes[i + j] !== separador[j]) { igual = false; break; }
+      if (igual) return i;
+    }
+    return -1;
+  };
+  const campos = new Map();
+  const texto = new TextDecoder();
+  let inicio = buscar(0);
+  while (inicio >= 0) {
+    const desde = inicio + separador.length;
+    if (bytes[desde] === 45 && bytes[desde + 1] === 45) break; // "--" final
+    const siguiente = buscar(desde);
+    if (siguiente < 0) break;
+    const parte = bytes.subarray(desde + 2, siguiente - 2); // sin CRLF inicial y final
+    let fin = -1;
+    for (let i = 0; i < parte.length - 3; i += 1) {
+      if (parte[i] === 13 && parte[i + 1] === 10 && parte[i + 2] === 13 && parte[i + 3] === 10) { fin = i; break; }
+    }
+    if (fin >= 0) {
+      const cabeza = texto.decode(parte.subarray(0, fin));
+      const cuerpo = parte.slice(fin + 4);
+      const nombre = (cabeza.match(/name="([^"]*)"/i) || [])[1];
+      const archivo = cabeza.match(/filename="([^"]*)"/i);
+      const tipoParte = (cabeza.match(/Content-Type:\s*([^\r\n]+)/i) || [])[1] || "application/octet-stream";
+      if (nombre && !campos.has(nombre)) {
+        campos.set(nombre, archivo ? new File([cuerpo], archivo[1], { type: tipoParte }) : texto.decode(cuerpo));
+      }
+    }
+    inicio = siguiente;
+  }
+  return { get: (nombre) => (campos.has(nombre) ? campos.get(nombre) : null) };
+}
 
 function nombreMedico(d) {
   return identidad([d.doctor_first_names, d.doctor_last_name_father, d.doctor_last_name_mother].filter(Boolean).join(" "));
@@ -204,7 +248,7 @@ async function sesionGuardada(id) {
 }
 
 async function analizar(pedido) {
-  const formulario = await pedido.formData();
+  const formulario = await leerFormulario(pedido);
   const tpl = await plantilla(formulario.get("template_id") || "gnp");
   const nota = formulario.get("note");
   const pdf = formulario.get("pdf");
@@ -220,14 +264,24 @@ async function analizar(pedido) {
   try {
     texto = await InformesMotor.leerDocx(new Uint8Array(await nota.arrayBuffer()));
   } catch (error) {
-    return json({ error: error.message }, 400);
+    return json({ error: `No se pudo abrir el Word de la nota: ${error.name === "Error" ? "" : error.name + ": "}${error.message}` }, 400);
   }
-  const lectura = InformesMotor.leerNota(texto);
+  let lectura;
+  try {
+    lectura = InformesMotor.leerNota(texto);
+  } catch (error) {
+    throw new Error(`al leer los datos de la nota (${error.name}: ${error.message})`);
+  }
   const faltan = [];
   for (const campo of tpl.fields || []) {
     if (campo.type !== "signature" && !lectura.values[campo.key] && !faltan.includes(campo.key)) faltan.push(campo.key);
   }
-  const abierta = await abrirSesion(tpl, pdfCargado, nota.name);
+  let abierta;
+  try {
+    abierta = await abrirSesion(tpl, pdfCargado, nota.name);
+  } catch (error) {
+    throw new Error(`al preparar el formato de ${tpl.name || tpl.id} (${error.name}: ${error.message})`);
+  }
   return json({
     session_id: abierta.sesion.id, template: tpl, values: lectura.values, missing: faltan, note_text_preview: texto.slice(0, 4000),
     sources: lectura.sources, consultation: lectura.consultation,
@@ -329,7 +383,7 @@ async function api(pedido, url) {
     }
     if (ruta === "/api/cerrar-sesion") return json({ ok: true });
     if (ruta === "/api/signatures") {
-      const formulario = await pedido.formData();
+      const formulario = await leerFormulario(pedido);
       const imagen = formulario.get("signature");
       if (!imagen) return json({ error: "Falta imagen de firma" }, 400);
       const nombre = `firma_${nuevoId()}.png`;
@@ -339,7 +393,7 @@ async function api(pedido, url) {
     }
     if (ruta === "/api/analyze") return await analizar(pedido);
     if (ruta === "/api/plaud/texto") {
-      const formulario = await pedido.formData();
+      const formulario = await leerFormulario(pedido);
       const archivoPlaud = formulario.get("file");
       if (!archivoPlaud) return json({ error: "Elige el archivo que exportaste de Plaud." }, 400);
       if (!/\.(txt|md|srt|vtt)$/i.test(archivoPlaud.name || "")) {
@@ -386,7 +440,7 @@ async function api(pedido, url) {
     }
     return noDisponible();
   } catch (error) {
-    return json({ error: `Error en DocuMed portátil: ${error.message}` }, 500);
+    return json({ error: `Error en DocuMed portátil ${error.message.startsWith("al ") ? error.message : `(${error.name}: ${error.message})`}` }, 500);
   }
 }
 
