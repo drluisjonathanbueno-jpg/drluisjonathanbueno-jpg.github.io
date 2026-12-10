@@ -3,7 +3,7 @@
 // Asi las pantallas de DocuMed funcionan igual, sin internet y sin otro equipo encendido.
 // herramientas/portatil.py llena VERSION, PRECACHE y PAGINAS al armar la version portatil.
 
-const VERSION = "a940ef8e0d52";
+const VERSION = "ce046dee86f5";
 const PRECACHE = ["/", "/biblioteca.css", "/biblioteca.js", "/bitacora.html", "/bitacora.js", "/bosque/bosque-verde.jpg", "/bosque/escarcha-amanecer.jpg", "/bosque/escarcha-sendero.jpg", "/bosque/pinar-panorama.jpg", "/bosque/pinos-contraluz.jpg", "/cie10.js", "/comun.js", "/consentimiento.html", "/consentimiento.js", "/cotizacion.js", "/dictado.js", "/estudio/base.webp", "/estudio/cuarto.webp", "/estudio/frente.webp", "/estudio/lomo-1.webp", "/estudio/lomo-2.webp", "/estudio/lomo-3.webp", "/estudio/lomo-4.webp", "/estudio/lomo-5.webp", "/estudio.js", "/fuentes/CARLITO-LICENCIA.txt", "/fuentes/INTER-LICENCIA.txt", "/fuentes/carlito-cursiva.ttf", "/fuentes/carlito-negrita-cursiva.ttf", "/fuentes/carlito-negrita.ttf", "/fuentes/carlito.ttf", "/fuentes/inter-variable-ext.woff2", "/fuentes/inter-variable.woff2", "/icono-180.png", "/icono-512.png", "/index.html", "/indicaciones.html", "/indicaciones.js", "/inventario.js", "/logo.png", "/manifest.json", "/marca.svg", "/membrete/consent_pie_angeles.png", "/membrete/consent_pie_umo.png", "/membrete/logo_derecho.png", "/membrete/logo_izquierdo.jpeg", "/membrete/logo_pie.png", "/membrete/umo_figura_abajo.png", "/membrete/umo_figura_arriba.png", "/membrete/umo_logo.jpg", "/modulos.css", "/nav.js", "/registrar-sw.js", "/respaldo.html", "/respaldo.js", "/resumen.js", "/styles.css", "/tema.css", "/tema.js"];
 const PAGINAS = ["/indicaciones.html", "/bitacora.html", "/consentimiento.html", "/respaldo.html"];
 const CACHE = `documed-${VERSION}`;
