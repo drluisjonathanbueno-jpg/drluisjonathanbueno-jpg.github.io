@@ -1,37 +1,284 @@
 <!doctype html>
 <html lang="es">
   <head>
+    <script src="/registrar-sw.js"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="DocuMed" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/icono-180.png" />
+    <title>DocuMed</title>
     <link rel="icon" type="image/svg+xml" href="/marca.svg" />
-    <title>DocuMed portátil</title>
     <link rel="stylesheet" href="/styles.css" />
-    <script src="/registrar-sw.js"></script>
+    <link rel="stylesheet" href="/modulos.css" />
+    <link rel="stylesheet" href="/tema.css" />
+    <script src="/tema.js"></script>
   </head>
   <body>
-    <main class="inventario" style="max-width:640px;margin:40px auto;padding:0 16px">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="/marca.svg" alt="DocuMed" />
+        <div>
+          <p class="eyebrow">Procesamiento local/offline</p>
+          <h1>DocuMed</h1>
+        </div>
+      </div>
+      <nav class="modulos-nav" aria-label="Modulos"></nav>
+      <div class="topbar-actions">
+        <div class="status" id="status">Listo</div>
+        <button type="button" id="clearData" class="pill-button">Limpiar datos</button>
+        <button type="button" id="exitApp" class="exit-button">Salir</button>
+      </div>
+    </header>
+
+    <div id="clearDialog" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
+      <div class="overlay-card">
+        <h2 id="clearTitle">Limpiar datos</h2>
+        <p>Se borrarán de la pantalla la nota, los datos del paciente y los campos del informe para empezar uno nuevo. El médico, los pacientes guardados y los PDF ya generados se conservan.</p>
+        <div class="row overlay-actions">
+          <button type="button" id="cancelClear">Cancelar</button>
+          <button type="button" id="confirmClear" class="primary">Limpiar datos</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="pendingDialog" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pendingTitle">
+      <div class="overlay-card">
+        <h2 id="pendingTitle">Hay preguntas sin contestar</h2>
+        <p id="pendingCount"></p>
+        <ul id="pendingList" class="pending-list"></ul>
+        <p>Lo que no contestes saldra en blanco en el PDF; un texto que no cabe saldra recortado. Toca un renglon para ir a ese campo.</p>
+        <div class="row overlay-actions">
+          <button type="button" id="answerPending" class="primary">Contestar ahora</button>
+          <button type="button" id="generateAnyway">Generar asi</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="importDialog" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <div class="overlay-card import-card">
+        <h2 id="importTitle">Importar paciente</h2>
+        <label class="import-ruta">Carpeta de pacientes
+          <input id="importPath" type="text" placeholder="/Users/…/Consulta Privada" autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="row import-barra">
+          <button type="button" id="importChoose">Elegir carpeta…</button>
+          <label class="import-meses">Con cambios en
+            <select id="importMonths">
+              <option value="3">3 meses</option>
+              <option value="6">6 meses</option>
+              <option value="12" selected>12 meses</option>
+              <option value="24">2 años</option>
+              <option value="0">cualquier fecha</option>
+            </select>
+          </label>
+          <button type="button" id="importList" class="primary">Buscar casos</button>
+        </div>
+        <input id="importFilter" type="search" placeholder="Filtrar por nombre" aria-label="Filtrar por nombre" />
+        <p class="hint" id="importInfo">Elige la carpeta y pulsa "Buscar casos".</p>
+        <div class="import-lista" id="importItems" role="group" aria-label="Casos de la carpeta"></div>
+        <div class="row overlay-actions">
+          <button type="button" id="importCancel">Cerrar</button>
+          <button type="button" id="importRun" class="primary" disabled>Importar seleccionados</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="exitDialog" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+      <div class="overlay-card">
+        <h2 id="exitTitle">Salir de DocuMed</h2>
+        <p>La aplicación se detendrá. Lo que no hayas guardado o generado en esta pantalla se perderá; médicos, pacientes e informes ya guardados se conservan.</p>
+        <div class="row overlay-actions">
+          <button type="button" id="cancelExit">Cancelar</button>
+          <button type="button" id="confirmExit" class="primary danger">Salir</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="exitDone" class="overlay solid hidden" role="status">
+      <div class="overlay-card">
+        <img class="overlay-logo" src="/marca.svg" alt="" />
+        <h2>La aplicación se cerró</h2>
+        <p>Ya puedes cerrar esta pestaña. Para volver a usarla, abre "DocuMed" desde el Escritorio.</p>
+      </div>
+    </div>
+
+    <div id="processing" class="processing hidden" role="status" aria-live="polite">
+      <img class="processing-logo" src="/marca.svg" alt="" />
+      <p class="processing-text" id="processingText">Procesando...</p>
+    </div>
+
+    <datalist id="hospitalList"></datalist>
+
+    <main class="layout">
+      <div class="column side">
       <section class="panel">
-        <h2>DocuMed portátil</h2>
-        <p id="estado">Preparando DocuMed en este iPad…</p>
-        <p class="hint">Para tenerla como app: en Safari toca Compartir → «Agregar a pantalla de inicio». Después funciona sin internet y sin la Mac. Tus pacientes se guardan solo en este iPad; respáldalos en «Respaldo».</p>
+        <h2>1. Archivos</h2>
+        <form id="analyzeForm" class="stack">
+          <div class="dropzone" id="dropzone">
+            <strong>Arrastra y suelta aquí tus documentos</strong>
+            <span>La nota médica en Word (.docx) o PDF y, si quieres usar otro formato, el informe en PDF.</span>
+          </div>
+          <label>
+            Informe a llenar
+            <select id="templateSelect" name="template_id"></select>
+          </label>
+          <label id="pdfLabel">
+            PDF de informe médico (opcional)
+            <input id="pdfInput" name="pdf" type="file" accept="application/pdf" />
+            <span class="hint" id="pdfHint"></span>
+          </label>
+          <p class="hint hidden" id="noPdfHint">Sin informe de seguro: solo se toman los datos de la nota para el paciente, sus indicaciones, bitácora y biblioteca.</p>
+          <label>
+            Nota médica (Word o PDF)
+            <input required id="noteInput" name="note" type="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+          </label>
+          <p class="hint" data-requiere-mac>Para que no falte ningún dato, escribe la nota sobre el formato <a href="/api/nota-modelo" download>Nota DocuMed (Word)</a>: trae una etiqueta por cada dato que usan los informes y los demás módulos.</p>
+          <button class="primary" type="submit">Analizar documentos</button>
+        </form>
+        <div class="reuse-box" id="reuseBox">
+          <h3>Sin nota: usar lo ya guardado</h3>
+          <p class="hint">Para otro informe del mismo paciente (otra aseguradora o el siguiente ciclo). Se llena con su registro y con las respuestas de sus informes anteriores; solo contestas lo que falte o haya cambiado.</p>
+          <div class="row">
+            <select id="reusePatient" aria-label="Paciente guardado"></select>
+            <button type="button" id="reuseReport">Llenar con datos guardados</button>
+          </div>
+          <p class="hint">Con un informe ya en pantalla, basta cambiar "Informe a llenar" para pasarlo al formato de otra aseguradora.</p>
+        </div>
+        <div class="reuse-box" data-requiere-mac>
+          <h3>Importar paciente</h3>
+          <p class="hint">Trae a DocuMed pacientes de tu carpeta de consulta: eliges solo los casos que vas a trabajar y se dan de alta con los datos de su nota más reciente.</p>
+          <button type="button" id="openImport">Importar paciente…</button>
+        </div>
+        <div class="hint" id="pdfInfo"></div>
+        <div class="hint consulta-leida hidden" id="consultaInfo"></div>
       </section>
+
+      <section class="panel">
+        <h2>2. Médico tratante</h2>
+        <div class="row">
+          <select id="doctorSelect"></select>
+          <button type="button" id="applyDoctor">Usar</button>
+        </div>
+        <div class="saved-note hidden" id="doctorSavedNote">Médico guardado. Pulsa "Cambiar datos" para editarlo.</div>
+        <div class="grid two" id="doctorFields">
+          <label>Nombre(s)<input id="doctor_first_names" /></label>
+          <label>Apellido paterno<input id="doctor_last_name_father" /></label>
+          <label>Apellido materno<input id="doctor_last_name_mother" /></label>
+          <label>Cedula profesional<input id="doctor_license" /></label>
+          <label>Cedula especialidad<input id="doctor_specialty_license" /></label>
+          <label>Especialidad<input id="doctor_specialty" /></label>
+          <label>RFC<input id="doctor_rfc" /></label>
+          <label>Teléfono<input id="doctor_phone" /></label>
+          <label>Celular<input id="doctor_mobile" /></label>
+          <label class="wide">Correo electrónico<input id="doctor_email" type="email" /></label>
+          <label class="wide">Domicilio<input id="doctor_address" /></label>
+          <div class="wide signature-block">
+            <div class="signature-title">Firma</div>
+            <div class="signature-preview" id="signaturePreview">
+              <img id="signatureImage" class="hidden" alt="Firma del médico" />
+              <span id="signatureEmpty">Sin firma capturada</span>
+            </div>
+            <div class="row signature-actions">
+              <label class="file-button" id="signatureButton">
+                Subir foto o imagen de firma
+                <input id="signatureInput" type="file" accept="image/*" />
+              </label>
+              <button type="button" id="removeSignature" class="hidden">Quitar firma</button>
+            </div>
+            <span class="hint">La imagen se convierte sola a tinta azul sin fondo. Funciona mejor con la firma en tinta oscura sobre papel blanco, sin sombras.</span>
+          </div>
+        </div>
+        <div class="row actions">
+          <button type="button" id="saveDoctor">Guardar médico</button>
+          <button type="button" id="editDoctor" class="hidden">Cambiar datos</button>
+          <button type="button" id="newDoctor" class="hidden">Nuevo médico</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>3. Paciente</h2>
+        <div class="row">
+          <select id="patientSelect"></select>
+          <button type="button" id="applyPatient">Usar</button>
+          <button type="button" id="modifyPatient">Modificar datos</button>
+        </div>
+        <div class="saved-note hidden" id="patientSavedNote">Paciente guardado. Pulsa "Modificar datos del paciente" para cambiar peso, talla, diagnóstico o fecha de nacimiento.</div>
+        <div class="grid two" id="patientFields">
+          <label class="wide">Nombre completo<input id="patient_full_name" /></label>
+          <label>Edad<input id="patient_age" /></label>
+          <label>Peso<input id="patient_weight" /></label>
+          <label>Talla<input id="patient_height" /></label>
+          <label>Fecha nacimiento<input id="patient_birth_date" /></label>
+          <label class="wide">Diagnóstico (texto libre)<textarea id="diagnosis"></textarea></label>
+        </div>
+        <div class="row actions">
+          <button type="button" id="savePatient">Guardar paciente</button>
+          <button type="button" id="editPatient" class="hidden">Modificar datos del paciente</button>
+          <button type="button" id="newPatient" class="hidden">Nuevo paciente</button>
+        </div>
+      </section>
+      </div>
+
+      <div class="column main">
+      <section class="panel" id="fieldsPanel">
+        <div class="section-head">
+          <div>
+            <h2>4. Campos del informe</h2>
+            <p>Primero se preguntan los datos que la nota no contesta; después se muestra lo ya detectado para revisarlo.</p>
+          </div>
+          <div class="badge" id="fieldCount">Sin analizar</div>
+        </div>
+        <div class="progress hidden" id="fieldProgress"><div id="fieldProgressBar"></div></div>
+        <div id="fieldsGrid" class="fields-empty">
+          Selecciona el informe a llenar y una nota de consulta para iniciar.
+        </div>
+      </section>
+
+      <section class="panel hidden" id="noteDataPanel">
+        <h2>5. Guardar los datos de la nota</h2>
+        <p class="hint">Los datos revisados se guardan en el registro del paciente y quedan disponibles en Indicaciones, Bitácora y Biblioteca.</p>
+        <button class="primary" type="button" id="saveNoteData">Guardar datos del paciente</button>
+        <div class="row actions hidden" id="noteLinks">
+          <a class="download" id="noteToIndications">Hacer indicaciones con estos datos</a>
+          <button type="button" class="ir-consentimiento">Hacer consentimiento informado</button>
+          <a class="download" id="noteToLibrary" data-requiere-mac>Ver en la Biblioteca</a>
+        </div>
+      </section>
+
+      <section class="panel" id="exportPanel">
+        <h2>6. Firma y exportación</h2>
+        <label class="check">
+          <input type="checkbox" id="editablePdf" checked />
+          Intentar crear campos editables en el PDF final
+        </label>
+        <label class="check">
+          <input type="checkbox" id="useSignature" checked />
+          Incluir la firma del médico en el PDF
+        </label>
+        <div class="hint" id="signatureStatus">Sin firma capturada: agrégala en "2. Médico tratante".</div>
+        <button class="primary" type="button" id="generatePdf" disabled>Generar PDF lleno</button>
+        <a id="downloadLink" class="download hidden" target="_blank" rel="noreferrer">Abrir PDF generado</a>
+        <a id="libraryLink" class="download hidden" data-requiere-mac>Ver en la Biblioteca del paciente</a>
+        <button type="button" class="download ir-consentimiento" id="consentFromReport" disabled>Hacer consentimiento informado con estos datos</button>
+        <div class="warnings hidden" id="warningsBox">
+          <strong>Avisos del PDF generado</strong>
+          <ul id="warnings"></ul>
+        </div>
+      </section>
+
+      <section class="panel preview-panel" id="previewPanel">
+        <h2>Vista previa</h2>
+        <iframe id="pdfPreview" title="Vista previa del PDF generado"></iframe>
+      </section>
+      </div>
     </main>
-    <script>
-      // Entra a Indicaciones cuando el servidor de bolsillo ya responde.
-      (async function () {
-        if (!("serviceWorker" in navigator)) return;
-        await navigator.serviceWorker.ready;
-        for (let i = 0; i < 40 && !navigator.serviceWorker.controller; i += 1) await new Promise((r) => setTimeout(r, 150));
-        if (navigator.serviceWorker.controller) location.replace("/indicaciones.html");
-        else document.getElementById("estado").textContent = "Toca para continuar.";
-      })();
-      document.addEventListener("click", () => location.replace("/indicaciones.html"));
-    </script>
+
+    <script src="/nav.js"></script>
+    <script src="/cie10.js"></script>
+    <script src="/app.js"></script>
   </body>
 </html>
+

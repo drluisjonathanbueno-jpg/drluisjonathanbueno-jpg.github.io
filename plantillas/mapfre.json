@@ -1,0 +1,32 @@
+{
+  "id": "mapfre",
+  "name": "MAPFRE - Informe Medico (SAGM-597)",
+  "pdf_file": "MAPFRE Informe Medico.pdf",
+  "source_form": "sagm-597-formato-informe-medico.pdf",
+  "page_width": 609,
+  "page_height": 794,
+  "fields": [
+    {"key":"patient_full_name","label":"Apellido paterno, materno y nombre del paciente","page":0,"x":15.8,"y":174.2,"w":321.1,"h":19.4,"font_size":9,"pdf_field":"untitled4"},
+    {"key":"patient_age","label":"Edad","page":0,"x":491,"y":175.7,"w":43.2,"h":18.7,"font_size":9,"pdf_field":"untitled6"},
+    {"key":"pathological_history","label":"Antecedentes personales patologicos","page":0,"x":15.8,"y":279.4,"w":272.9,"h":64.8,"font_size":7,"pdf_field":"untitled14"},
+    {"key":"symptoms","label":"Principales signos y sintomas","page":0,"x":18,"y":458.6,"w":460.1,"h":36.7,"font_size":7,"pdf_field":"untitled18"},
+    {"key":"diagnosis","label":"Diagnostico (lateralidad y zona afectada)","page":0,"x":15.8,"y":515.5,"w":460.8,"h":75.6,"font_size":8,"pdf_field":"untitled25"},
+    {"key":"patient_current_state","label":"Evolucion del diagnostico","page":0,"x":16.6,"y":623.5,"w":290,"h":42.5,"font_size":7,"pdf_field":"untitled32"},
+    {"key":"diagnosis_cie10","label":"Codigo CIE-10","page":0,"x":390,"y":612,"w":84,"h":12,"font_size":8},
+    {"key":"current_status","label":"Resultado de exploracion y estudios","page":1,"x":16.6,"y":44.6,"w":576,"h":38.9,"font_size":7,"pdf_field":"untitled47"},
+    {"key":"patient_weight","label":"Peso","page":1,"x":56.9,"y":87.8,"w":121.7,"h":10.8,"font_size":8,"pdf_field":"untitled48"},
+    {"key":"patient_height","label":"Talla","page":1,"x":249.8,"y":87.8,"w":121.7,"h":10.8,"font_size":8,"pdf_field":"untitled49"},
+    {"key":"treatment","label":"Descripcion del tratamiento a realizar","page":1,"x":16.6,"y":296.6,"w":576,"h":46.1,"font_size":7,"pdf_field":"untitled56"},
+    {"key":"hospital_name","label":"Hospital donde se realizara el tratamiento","page":1,"x":119.5,"y":363.6,"w":473.8,"h":13.7,"font_size":8,"pdf_field":"untitled60"},
+    {"key":"treatment_schedule_date","label":"Fecha de programacion de tratamiento (fecha de ingreso)","type":"date","date_format":"ddmmyy","page":1,"x":295.2,"y":390.2,"w":92.2,"h":12.3,"font_size":8,"pdf_chars":["untitled62","untitled63","untitled64","untitled65","untitled66","untitled67"]},
+    {"key":"doctor_full_name","label":"Apellido paterno, materno y nombre del medico","page":2,"x":238.3,"y":157.7,"w":350.6,"h":14.4,"font_size":8,"pdf_field":"untitled97"},
+    {"key":"doctor_specialty","label":"Especialidad","page":2,"x":85.7,"y":178.6,"w":186.5,"h":12.2,"font_size":8,"pdf_field":"untitled98"},
+    {"key":"doctor_rfc","label":"RFC del medico","page":2,"x":306.7,"y":180,"w":136.1,"h":13,"font_size":8,"pdf_field":"untitled99"},
+    {"key":"doctor_phone","label":"Telefono","page":2,"x":486,"y":179.3,"w":103,"h":13,"font_size":8,"pdf_field":"untitled100"},
+    {"key":"doctor_license","label":"Cedula profesional","page":2,"x":111.6,"y":200.9,"w":162.7,"h":15.1,"font_size":8,"pdf_field":"untitled101"},
+    {"key":"doctor_email","label":"Correo electronico","page":2,"x":362.9,"y":204.5,"w":80.6,"h":13.7,"font_size":6,"pdf_field":"untitled102"},
+    {"key":"doctor_specialty_license","label":"Cedula de especialidad o certificacion","page":2,"x":197.3,"y":223.2,"w":391,"h":13.7,"font_size":8,"pdf_field":"untitled104"},
+    {"key":"document_date","label":"Lugar y fecha","page":2,"x":41.8,"y":620.6,"w":226.8,"h":17.3,"font_size":8,"pdf_field":"untitled139"},
+    {"key":"doctor_signature","label":"Firma del medico tratante","page":2,"x":372,"y":596,"w":160,"h":40,"type":"signature"}
+  ]
+}

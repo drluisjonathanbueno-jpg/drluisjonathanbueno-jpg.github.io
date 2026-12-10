@@ -1,0 +1,33 @@
+{
+  "id": "plan_seguro",
+  "name": "Plan Seguro - Informe Medico",
+  "pdf_file": "Plan Seguro Informe Medico.pdf",
+  "source_form": "Plan Seguro Informe Medico.pdf",
+  "page_width": 612,
+  "page_height": 792,
+  "fields": [
+    {"key":"patient_first_names","label":"Nombre(s) del paciente","page":0,"x":84,"y":239.3,"w":175,"h":15.2,"font_size":8,"pdf_field":"Nombre"},
+    {"key":"patient_last_name_father","label":"Apellido paterno del paciente","page":0,"x":262.3,"y":239.3,"w":152.5,"h":15.2,"font_size":8,"pdf_field":"Nombre 1"},
+    {"key":"patient_last_name_mother","label":"Apellido materno del paciente","page":0,"x":418.3,"y":239.3,"w":154.3,"h":15.2,"font_size":8,"pdf_field":"Nombre 2"},
+    {"key":"patient_age","label":"Edad","page":0,"x":84,"y":257.5,"w":175,"h":15.2,"font_size":8,"pdf_field":"edad"},
+    {"key":"diagnosis","label":"Antecedente: Cancer","page":0,"x":102.6,"y":446,"w":470,"h":15.2,"font_size":7,"pdf_field":"Patológicos 4"},
+    {"key":"pathological_history","label":"Antecedentes patologicos: Otros","page":0,"x":91.7,"y":526.1,"w":480.9,"h":15.2,"font_size":7,"pdf_field":"Patológicos 8"},
+    {"key":"symptoms","label":"Padecimiento actual (signos, sintomas, evolucion)","page":1,"x":41.2,"y":215.8,"w":386.6,"h":105.1,"font_size":7,"pdf_field":"Padecimiento actual"},
+    {"key":"diagnosis","label":"Diagnostico definitivo","page":1,"x":41.2,"y":345.9,"w":386.6,"h":105.1,"font_size":8,"pdf_field":"diagnóstico definitivo"},
+    {"key":"current_status","label":"Resultado de exploracion fisica y estudios","page":2,"x":40.7,"y":72.5,"w":530.1,"h":72.1,"font_size":7,"pdf_field":"diagnóstico definitivo 1"},
+    {"key":"treatment","label":"Descripcion del tratamiento","page":2,"x":42.5,"y":347.7,"w":382.7,"h":79.4,"font_size":7,"pdf_field":"Descripción del Tratamiento 2"},
+    {"key":"hospital_name","label":"Hospital donde se realizara el tratamiento","page":2,"x":87.3,"y":594.6,"w":218.7,"h":17.1,"font_size":8,"pdf_field":"HOSPITAL 2"},
+    {"key":"treatment_schedule_date","label":"Fecha de programacion de tratamiento (fecha de ingreso)","type":"date","date_format":"dd/mm/yyyy","page":2,"x":126.6,"y":634.2,"w":179.4,"h":15.2,"font_size":8,"max_font_size":8,"pdf_field":"Fecha 4"},
+    {"key":"doctor_first_names","label":"Nombre(s) del medico","page":2,"x":84.1,"y":652.7,"w":167.5,"h":15.2,"font_size":8,"pdf_field":"Nombre 4"},
+    {"key":"doctor_last_name_father","label":"Apellido paterno del medico","page":2,"x":255.4,"y":652.7,"w":148.1,"h":15.2,"font_size":8,"pdf_field":"Nombre 5"},
+    {"key":"doctor_last_name_mother","label":"Apellido materno del medico","page":2,"x":407.1,"y":652.7,"w":163.3,"h":15.2,"font_size":8,"pdf_field":"Nombre 6"},
+    {"key":"doctor_specialty","label":"Especialidad","page":2,"x":105.3,"y":671.1,"w":148.1,"h":15.2,"font_size":8,"pdf_field":"Especialidad 2"},
+    {"key":"doctor_rfc","label":"RFC del medico","page":2,"x":286.2,"y":671.1,"w":284.2,"h":15.2,"font_size":8,"pdf_field":"RFC 2"},
+    {"key":"doctor_license","label":"Cedula profesional","page":2,"x":133.1,"y":689.3,"w":120.3,"h":15.2,"font_size":8,"pdf_field":"Cédula Profesional: 2"},
+    {"key":"doctor_specialty_license","label":"Cedula de especialidad o certificacion","page":2,"x":434.1,"y":689.3,"w":136.2,"h":15.2,"font_size":7,"pdf_field":"Cédula especialidad 2"},
+    {"key":"doctor_email","label":"Correo electronico del medico","page":2,"x":345.2,"y":707.6,"w":225.1,"h":15.2,"font_size":8,"pdf_field":"Correo electrónico: 2"},
+    {"key":"document_date","label":"Lugar y fecha","page":5,"x":177.6,"y":394.4,"w":258.2,"h":18.5,"font_size":8,"pdf_field":"Lugar y fecha"},
+    {"key":"doctor_signature","label":"Firma del medico tratante","page":5,"x":100,"y":430,"w":140,"h":31,"type":"signature"},
+    {"key":"doctor_full_name","label":"Nombre del medico tratante (firma)","page":5,"x":64.2,"y":462.6,"w":214.6,"h":18.5,"font_size":8,"pdf_field":"Nombre y firma autógrafa del Médico Tratante"}
+  ]
+}

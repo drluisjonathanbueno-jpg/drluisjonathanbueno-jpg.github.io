@@ -1988,3 +1988,13 @@ body[data-rol="enfermeria"] #deleteDoc {
   margin: 10px 0 12px;
   padding: 10px 14px;
 }
+
+/* Respaldo: avance y resultado de la importacion, visibles en el iPad. */
+.respaldo-resultado:empty { display: none; }
+.respaldo-resultado { margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-size: 16px; line-height: 1.4;
+  background: color-mix(in srgb, var(--ink, #1d2939) 6%, transparent); }
+.respaldo-resultado.bien { background: color-mix(in srgb, #12b76a 16%, transparent); font-weight: 600; }
+.respaldo-resultado.mal { background: color-mix(in srgb, #f04438 14%, transparent); font-weight: 600; }
+
+/* DocuMed portatil (iPad): lo que solo funciona en la Mac no se muestra. */
+body.portatil [data-requiere-mac] { display: none !important; }

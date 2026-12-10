@@ -1,0 +1,110 @@
+{
+  "id": "gnp",
+  "name": "GNP Informe Medico",
+  "pdf_file": "GNP Informe-Medico.pdf",
+  "page_width": 612,
+  "page_height": 792,
+  "fields": [
+    {"key": "procedure_type", "label": "Tramite que solicita el asegurado", "type": "choice", "options": [
+      {"value": "Reembolso", "pdf_field": "P1_1"},
+      {"value": "Programacion de cirugia", "pdf_field": "P1_2"},
+      {"value": "Programacion de medicamentos", "pdf_field": "P1_3"},
+      {"value": "Programacion de servicios", "pdf_field": "P1_4"},
+      {"value": "Indemnizacion", "pdf_field": "P1_5"},
+      {"value": "Reporte hospitalario", "pdf_field": "P1_6"}
+    ]},
+    {"key": "policy_number", "label": "Numero de poliza", "pdf_field": "P1_7"},
+    {"key": "patient_last_name_father", "label": "Primer apellido del asegurado", "pdf_field": "P1_8"},
+    {"key": "patient_last_name_mother", "label": "Segundo apellido del asegurado", "pdf_field": "P1_9"},
+    {"key": "patient_first_names", "label": "Nombre(s) del asegurado", "pdf_field": "P1_10"},
+    {"key": "patient_sex", "label": "Sexo", "type": "choice", "options": [
+      {"value": "Femenino", "pdf_field": "P1_11"},
+      {"value": "Masculino", "pdf_field": "P1_12"}
+    ]},
+    {"key": "patient_age", "label": "Edad", "pdf_field": "P1_13"},
+    {"key": "care_cause", "label": "Causa de atencion", "type": "choice", "options": [
+      {"value": "Accidente", "pdf_field": "P1_14"},
+      {"value": "Enfermedad", "pdf_field": "P1_15"},
+      {"value": "Embarazo", "pdf_field": "P1_16"}
+    ]},
+    {"key": "pathological_history", "label": "Antecedentes personales patologicos", "pdf_field": "P1_17", "multiline": true},
+    {"key": "non_pathological_history", "label": "Antecedentes personales no patologicos", "pdf_field": "P1_18", "multiline": true},
+    {"key": "gyneco_obstetric_history", "label": "Antecedentes gineco-obstetricos", "pdf_field": "P1_19", "multiline": true},
+    {"key": "perinatal_history", "label": "Antecedentes perinatales", "pdf_field": "P1_20", "multiline": true},
+    {"key": "condition_start_date", "label": "Padecimiento actual - fecha de inicio", "type": "date", "pdf_fields": ["P1_21", "P1_21_1", "P1_21_2"]},
+    {"key": "origin_condition", "label": "Padecimiento actual", "pdf_field": "P1_22", "multiline": true},
+    {"key": "diagnosis_date", "label": "Fecha de diagnostico", "type": "date", "pdf_fields": ["P1_23", "P1_23_1", "P1_23_2"]},
+    {"key": "diagnosis", "label": "Diagnostico(s) definitivo(s)", "pdf_field": "P1_24", "multiline": true},
+    {"key": "condition_type", "label": "Tipo de padecimiento", "type": "choice", "multiple": true, "options": [
+      {"value": "Congenito", "pdf_field": "P1_25"},
+      {"value": "Adquirido", "pdf_field": "P1_26"},
+      {"value": "Agudo", "pdf_field": "P1_27"},
+      {"value": "Cronico", "pdf_field": "P1_28"}
+    ]},
+    {"key": "related_condition", "label": "Se ha relacionado con otro padecimiento", "type": "choice", "options": [
+      {"value": "Si", "pdf_field": "P1_29"},
+      {"value": "No", "pdf_field": "P1_30"}
+    ]},
+    {"key": "related_condition_detail", "label": "Cual padecimiento (o \"ninguno\")", "pdf_field": "P1_31"},
+
+    {"key": "pulse", "label": "Pulso (x minuto)", "pdf_field": "P2_1"},
+    {"key": "respiration", "label": "Respiracion (x minuto)", "pdf_field": "P2_2"},
+    {"key": "temperature", "label": "Temperatura (C)", "pdf_field": "P2_3"},
+    {"key": "blood_pressure", "label": "Presion arterial (mm Hg)", "pdf_field": "P2_4"},
+    {"key": "patient_weight", "label": "Peso (kg)", "pdf_field": "P2_5"},
+    {"key": "patient_height", "label": "Altura (m)", "pdf_field": "P2_6"},
+    {"key": "physical_exam", "label": "Resultados de exploracion fisica", "pdf_field": "P2_7", "multiline": true},
+    {"key": "studies", "label": "Estudios realizados", "pdf_field": "P2_8", "multiline": true},
+    {"key": "complications", "label": "Se presentaron complicaciones", "type": "choice", "options": [
+      {"value": "Si", "pdf_field": "P2_10"},
+      {"value": "No", "pdf_field": "P2_11"}
+    ]},
+    {"key": "complications_date", "label": "Complicaciones - fecha de inicio", "type": "date", "pdf_fields": ["P2_9", "P2_9_1", "P2_9_2"]},
+    {"key": "complications_detail", "label": "Descripcion de complicaciones", "pdf_field": "P2_12", "multiline": true},
+    {"key": "treatment_start_date", "label": "Tratamiento - fecha de inicio", "type": "date", "pdf_fields": ["P2_13", "P2_13_1", "P2_13_2"]},
+    {"key": "treatment", "label": "Tratamiento", "pdf_field": "P2_14", "multiline": true},
+    {"key": "surgical_equipment", "label": "Equipo especifico para intervencion quirurgica", "pdf_field": "P2_15", "multiline": true},
+    {"key": "additional_info", "label": "Informacion adicional", "pdf_field": "P2_16", "multiline": true},
+    {"key": "hospital_name", "label": "Hospital donde se realizara el tratamiento", "pdf_field": "P2_17"},
+    {"key": "hospital_city", "label": "Ciudad del hospital", "pdf_field": "P2_18"},
+    {"key": "hospital_state", "label": "Estado del hospital", "pdf_field": "P2_19"},
+    {"key": "stay_type", "label": "Tipo de estancia", "type": "choice", "options": [
+      {"value": "Urgencia", "pdf_field": "P2_20"},
+      {"value": "Hospitalaria", "pdf_field": "P2_21"},
+      {"value": "Corta estancia / ambulatoria", "pdf_field": "P2_22"}
+    ]},
+    {"key": "treatment_schedule_date", "label": "Fecha de programacion de tratamiento (fecha de ingreso)", "type": "date", "pdf_fields": ["P2_23", "P2_23_1", "P2_23_2"]},
+
+    {"key": "doctor_last_name_father", "label": "Primer apellido del medico", "pdf_field": "P3_1"},
+    {"key": "doctor_last_name_mother", "label": "Segundo apellido del medico", "pdf_field": "P3_2"},
+    {"key": "doctor_first_names", "label": "Nombre(s) del medico", "pdf_field": "P3_3"},
+    {"key": "doctor_specialty", "label": "Especialidad", "pdf_field": "P3_4"},
+    {"key": "doctor_license", "label": "Cedula profesional", "pdf_field": "P3_5"},
+    {"key": "doctor_specialty_license", "label": "Cedula de especialidad", "pdf_field": "P3_6"},
+    {"key": "doctor_gnp_agreement", "label": "Esta en convenio con GNP", "type": "choice", "options": [
+      {"value": "Si", "pdf_field": "P3_7"},
+      {"value": "No", "pdf_field": "P3_8"}
+    ]},
+    {"key": "doctor_fee_schedule", "label": "Se ajusta al tabulador", "type": "choice", "options": [
+      {"value": "Si", "pdf_field": "P3_9"},
+      {"value": "No", "pdf_field": "P3_10"}
+    ]},
+    {"key": "doctor_fee_budget", "label": "Presupuesto de honorarios", "pdf_field": "P3_11"},
+    {"key": "doctor_phone", "label": "Telefono consultorio", "pdf_field": "P3_12"},
+    {"key": "doctor_mobile", "label": "Celular", "pdf_field": "P3_13"},
+    {"key": "doctor_email", "label": "Correo electronico", "pdf_field": "P3_14"},
+    {"key": "doctor_participation", "label": "Tipo de participacion", "type": "choice", "options": [
+      {"value": "Tratante", "pdf_field": "P3_15"},
+      {"value": "Cirujano", "pdf_field": "P3_16"},
+      {"value": "Otra", "pdf_field": "P3_17"}
+    ]},
+    {"key": "doctor_participation_other", "label": "Otra participacion, cual", "pdf_field": "P3_17_1"},
+    {"key": "interconsultation", "label": "Hubo interconsulta", "type": "choice", "options": [
+      {"value": "Si", "pdf_field": "P3_18"},
+      {"value": "No", "pdf_field": "P3_19"}
+    ]},
+    {"key": "document_date", "label": "Lugar y fecha", "pdf_field": "P3_57"},
+    {"key": "doctor_full_name", "label": "Nombre del medico tratante (firma)", "pdf_field": "P3_58"},
+    {"key": "doctor_signature", "label": "Firma del medico", "page": 2, "x": 372, "y": 668, "w": 150, "h": 40, "type": "signature"}
+  ]
+}

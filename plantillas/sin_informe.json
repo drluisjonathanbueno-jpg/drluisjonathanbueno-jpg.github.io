@@ -1,0 +1,25 @@
+{
+  "id": "sin_informe",
+  "name": "Sin Informe de Seguro (solo tomar datos de la nota)",
+  "no_pdf": true,
+  "fields": [
+    {"key": "patient_full_name", "label": "Nombre completo del paciente"},
+    {"key": "patient_birth_date", "label": "Fecha de nacimiento", "type": "date"},
+    {"key": "patient_age", "label": "Edad"},
+    {"key": "patient_sex", "label": "Sexo", "type": "choice", "options": [{"value": "Femenino"}, {"value": "Masculino"}]},
+    {"key": "diagnosis", "label": "Diagnostico", "multiline": true},
+    {"key": "stage", "label": "Etapa TNM"},
+    {"key": "diagnosis_date", "label": "Fecha de diagnostico", "type": "date"},
+    {"key": "clinical_summary", "label": "Resumen clinico", "multiline": true},
+    {"key": "treatment_sequence", "label": "Secuencia de tratamiento (un punto por renglon)", "multiline": true},
+    {"key": "allergies", "label": "Alergias (antecedentes)"},
+    {"key": "comorbidities", "label": "Comorbidos (antecedentes)", "multiline": true},
+    {"key": "patient_weight", "label": "Peso (kg)"},
+    {"key": "patient_height", "label": "Talla (m)"},
+    {"key": "ecog", "label": "ECOG", "type": "choice", "options": [{"value": "0"}, {"value": "1"}, {"value": "2"}, {"value": "3"}, {"value": "4"}]},
+    {"key": "origin_condition", "label": "Padecimiento actual", "multiline": true},
+    {"key": "physical_exam", "label": "Exploracion fisica", "multiline": true},
+    {"key": "studies", "label": "Estudios realizados", "multiline": true},
+    {"key": "treatment", "label": "Analisis y plan de tratamiento", "multiline": true}
+  ]
+}

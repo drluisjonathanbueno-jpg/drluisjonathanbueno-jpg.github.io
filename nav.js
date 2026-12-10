@@ -144,6 +144,8 @@ const icono = (trazo) => `<svg viewBox="0 0 24 24" aria-hidden="true">${trazo}</
     // En el iPad no hay servidor que apagar ni sesion que cerrar; los botones y ligas a ventanas que aun no estan en
     // DocuMed portatil se ocultan (data-pagina="/bitacora.html" o una liga a esa pagina).
     if (sesion.portatil) {
+      // La clase "portatil" los mantiene ocultos aunque la pantalla los vuelva a mostrar despues.
+      document.body.classList.add("portatil");
       document.querySelectorAll("[data-requiere-mac]").forEach((el) => el.classList.add("hidden"));
       document.querySelectorAll("[data-pagina], main a[href$='.html'], main a[href*='.html?']").forEach((el) => {
         const destino = el.dataset.pagina || new URL(el.getAttribute("href"), location.href).pathname;

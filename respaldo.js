@@ -93,6 +93,7 @@ async function importar() {
   if (!window.crypto || !crypto.subtle) throw new Error("El cifrado solo funciona en la Mac (127.0.0.1) o en DocuMed portátil (https).");
   const archivo = $("archivoImportar").files[0];
   if (!archivo) throw new Error("Elige el archivo .documed.");
+  if (!$("claveImportar").value) { $("claveImportar").focus(); throw new Error("Escribe la contraseña del respaldo."); }
   let sobre;
   try {
     sobre = JSON.parse(await archivo.text());
@@ -101,6 +102,7 @@ async function importar() {
   }
   if (sobre.formato !== "documed-respaldo") throw new Error("Ese archivo no es un respaldo de DocuMed.");
   setStatus("Descifrando…");
+  avisoImportar("Descifrando el respaldo…");
   let contenido;
   try {
     const plano = await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(sobre.iv) },
@@ -121,7 +123,7 @@ async function importar() {
     for (const item of tablas[tabla] || []) {
       const registro = { ...item };
       if (tabla === "doctors" && registro.signature_file) registro.signature_file = nuevasFirmas[registro.signature_file] || "";
-      setStatus(`Importando ${tabla}…`);
+      avisoImportar(`Importando ${tabla}…`);
       try {
         await postJson(`/api/${tabla}`, registro);
         conteo[tabla] = (conteo[tabla] || 0) + 1;
@@ -134,21 +136,44 @@ async function importar() {
     indicaciones: "indicaciones", bitacoras: "bitácoras", consentimientos: "consentimientos", cotizaciones: "cotizaciones", resumenes: "resúmenes" };
   const texto = Object.entries(conteo).map(([t, n]) => `${n} ${NOMBRES[t] || t}`).join(", ") || "nada";
   const sinFirma = Object.keys(contenido.firmas || {}).length - Object.keys(nuevasFirmas).length;
-  $("resultado").textContent = `Importado: ${texto}. Respaldo creado el ${ddmmaaaa(String(contenido.creado).slice(0, 10))}.`
+  avisoImportar(`✓ Importado: ${texto}. Respaldo creado el ${ddmmaaaa(String(contenido.creado).slice(0, 10))}.`
     + (sinFirma > 0 ? ` ${sinFirma} firma(s) no se pudieron copiar.` : "")
-    + (fallas.length ? ` No se importaron ${fallas.length}: ${fallas.slice(0, 3).join("; ")}.` : "");
+    + (fallas.length ? ` No se importaron ${fallas.length}: ${fallas.slice(0, 3).join("; ")}.` : ""), fallas.length ? "mal" : "bien");
   setStatus("Importación terminada.");
 }
 
-for (const [id, accion] of [["exportar", exportar], ["importar", importar]]) {
-  $(id).addEventListener("click", async () => {
-    $(id).disabled = true;
-    try {
-      await accion();
-    } catch (error) {
-      setStatus(error.message);
-    } finally {
-      $(id).disabled = false;
-    }
-  });
+// En el iPad el aviso flotante se pierde facil: el avance y los errores de la importacion tambien se escriben
+// en grande debajo del boton.
+function avisoImportar(texto, clase = "") {
+  const caja = $("resultado");
+  caja.textContent = texto;
+  caja.className = `respaldo-resultado ${clase}`.trim();
+  caja.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
+
+async function correr(id, accion) {
+  if ($(id).disabled) return;
+  $(id).disabled = true;
+  try {
+    await accion();
+  } catch (error) {
+    setStatus(error.message);
+    if (id === "importar") avisoImportar(error.message, "mal");
+  } finally {
+    $(id).disabled = false;
+  }
+}
+
+$("exportar").addEventListener("click", () => correr("exportar", exportar));
+$("importar").addEventListener("click", () => correr("importar", importar));
+// Al elegir el archivo: si ya hay contrasena, importa de una vez; si no, pide la contrasena.
+$("archivoImportar").addEventListener("change", () => {
+  const archivo = $("archivoImportar").files[0];
+  if (!archivo) return avisoImportar("");
+  if ($("claveImportar").value) return correr("importar", importar);
+  avisoImportar(`Archivo listo: ${archivo.name}. Escribe la contraseña y toca «Importar».`);
+  $("claveImportar").focus();
+});
+$("claveImportar").addEventListener("keydown", (evento) => {
+  if (evento.key === "Enter") { evento.preventDefault(); correr("importar", importar); }
+});

@@ -1,0 +1,31 @@
+{
+  "id": "metlife",
+  "name": "MetLife - Informe Medico GMM (2022)",
+  "pdf_file": "MetLife Informe Medico.pdf",
+  "source_form": "MetLife Informe Medico.pdf",
+  "page_width": 612,
+  "page_height": 792,
+  "fields": [
+    {"key":"document_date","label":"Lugar y fecha","page":0,"x":275.6,"y":220.3,"w":186.4,"h":14,"font_size":8,"pdf_field":"Lugar y fecha"},
+    {"key":"patient_full_name","label":"Nombre completo del paciente","page":0,"x":116.6,"y":268.5,"w":474,"h":14,"font_size":8,"pdf_field":"1 Datos del paciente"},
+    {"key":"patient_age","label":"Edad","page":0,"x":24.2,"y":289.7,"w":42.6,"h":14,"font_size":8,"pdf_field":"EDAD"},
+    {"key":"patient_weight","label":"Peso","page":0,"x":53,"y":347.3,"w":56.9,"h":10.8,"font_size":7,"pdf_field":"Peso"},
+    {"key":"patient_height","label":"Talla","page":0,"x":153.3,"y":347.1,"w":50,"h":10.8,"font_size":7,"pdf_field":"Talla"},
+    {"key":"origin_condition","label":"Historia clinica breve","page":0,"x":24.2,"y":433,"w":566.8,"h":29.6,"font_size":7,"pdf_lines":["Historia clínica breve 1","Historia clínica breve 2"]},
+    {"key":"pathological_history","label":"Antecedentes personales patologicos","page":0,"x":24.2,"y":480.9,"w":566.8,"h":30.2,"font_size":7,"pdf_lines":["Antecedentes personales patológicos 1","Antecedentes personales patológicos 2"]},
+    {"key":"symptoms","label":"Principales signos, sintomas y evolucion","page":1,"x":23.8,"y":50.2,"w":567.4,"h":26.1,"font_size":7,"pdf_lines":["a Principales signos síntomas y detalle de la evolución 2","a Principales signos síntomas y detalle de la evolución 3"]},
+    {"key":"current_status","label":"Exploracion fisica y estudios que demuestran el diagnostico","page":1,"x":24,"y":212,"w":567.4,"h":26.2,"font_size":7,"pdf_lines":["Detallar resultados de exploración física estudios de laboratorio yo gabinete que demuestren el diagnóstico referido 2","Detallar resultados de exploración física estudios de laboratorio yo gabinete que demuestren el diagnóstico referido 3"]},
+    {"key":"diagnosis","label":"Diagnostico etiologico definitivo","page":1,"x":178.5,"y":240.4,"w":239,"h":12,"font_size":8,"pdf_field":"d Diagnóstico etiológico definitivo"},
+    {"key":"diagnosis_cie10","label":"Codigo CIE-10","page":1,"x":499.4,"y":240.4,"w":92,"h":12,"font_size":8,"pdf_field":"Código CIE"},
+    {"key":"treatment","label":"Tratamiento y/o intervencion","page":1,"x":23,"y":342.8,"w":567.4,"h":26.3,"font_size":7,"pdf_lines":["h Indicar el tratamiento yo intervención quirúrgica especificar CPT sólo como referencia 2","h Indicar el tratamiento yo intervención quirúrgica especificar CPT sólo como referencia 3"]},
+    {"key":"hospital_name","label":"Hospital donde se realizara el tratamiento","page":1,"x":114.8,"y":661.5,"w":474.6,"h":12,"font_size":8,"pdf_field":"Nombre de hospital"},
+    {"key":"treatment_schedule_date","label":"Fecha de programacion de tratamiento (fecha de ingreso)","type":"date","page":1,"x":122.9,"y":699,"w":75.6,"h":12.7,"font_size":8,"pdf_fields":["D6","M6","A6"]},
+    {"key":"patient_current_state","label":"Estado actual del paciente","page":1,"x":22,"y":537.9,"w":567.4,"h":26.2,"font_size":7,"pdf_lines":["m Estado actual del paciente 2","m Estado actual del paciente 3"]},
+    {"key":"doctor_full_name","label":"Nombre completo del medico","page":2,"x":22.9,"y":452.3,"w":389.9,"h":13.6,"font_size":8,"pdf_field":"Nombre completo_4"},
+    {"key":"doctor_specialty","label":"Especialidad","page":2,"x":426.8,"y":452.3,"w":163.3,"h":13.6,"font_size":8,"pdf_field":"Especialidad_3"},
+    {"key":"doctor_address","label":"Domicilio del consultorio","page":2,"x":22.9,"y":486.9,"w":389.9,"h":13.6,"font_size":8,"pdf_field":"Domiclio consultorio"},
+    {"key":"doctor_specialty_license","label":"Cedula profesional de especialidad","page":2,"x":22.9,"y":522.6,"w":148.9,"h":13.6,"font_size":8,"pdf_field":"Cédula profesional especialidad_5"},
+    {"key":"doctor_full_name","label":"Nombre del medico (firma)","page":3,"x":187,"y":335,"w":270.7,"h":18,"font_size":9,"pdf_field":"FIRMA"},
+    {"key":"doctor_signature","label":"Firma del medico","page":3,"x":262,"y":302,"w":130,"h":32,"type":"signature"}
+  ]
+}

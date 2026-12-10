@@ -1,0 +1,28 @@
+{
+  "id": "atlas",
+  "name": "Seguros Atlas - Informe Medico (FF-284 01-2022)",
+  "pdf_file": "ATLAS INF MEDICO FF284 01-2022.pdf",
+  "source_form": "ATLAS INF MEDICO FF284 01-2022.pdf",
+  "page_width": 612,
+  "page_height": 792,
+  "fields": [
+    {"key":"patient_full_name","label":"Nombre del paciente","page":0,"x":32,"y":277,"w":395,"h":9.5,"font_size":9},
+    {"key":"pathological_history","label":"Antecedentes personales patologicos","page":0,"x":32,"y":362,"w":271,"h":73,"font_size":7},
+    {"key":"symptoms","label":"Principales signos y sintomas","page":0,"x":32,"y":622,"w":440,"h":37,"font_size":7},
+    {"key":"diagnosis_cie10","label":"Codigo CIE-10","page":0,"x":31,"y":693,"w":44,"h":9,"font_size":7},
+    {"key":"diagnosis","label":"Descripcion del diagnostico","page":0,"x":80,"y":681,"w":395,"h":21,"font_size":8},
+    {"key":"treatment","label":"Descripcion del tratamiento","page":1,"x":172,"y":119,"w":300,"h":27,"font_size":7},
+    {"key":"patient_current_state","label":"Observaciones (estado actual)","page":1,"x":33,"y":215.5,"w":545,"h":41.5,"font_size":7},
+    {"key":"hospital_name","label":"Hospital donde se realizara el tratamiento","page":1,"x":33,"y":346,"w":200,"h":40,"font_size":8},
+    {"key":"treatment_schedule_date","label":"Fecha de programacion de tratamiento (fecha de ingreso)","type":"date","date_format":"ddmmyy","comb":true,"page":1,"x":400,"y":389.5,"w":92,"h":10,"font_size":7},
+    {"key":"current_status","label":"Resultado de exploracion fisica y estudios","page":1,"x":33,"y":285.5,"w":545,"h":33.5,"font_size":7},
+    {"key":"doctor_full_name","label":"Nombre del medico","page":1,"x":33,"y":435,"w":545,"h":11,"font_size":9},
+    {"key":"doctor_specialty","label":"Especialidad","page":1,"x":33,"y":466,"w":250,"h":12,"font_size":8},
+    {"key":"doctor_license","label":"Cedula profesional","page":1,"x":292,"y":472,"w":90,"h":11,"font_size":8},
+    {"key":"doctor_specialty_license","label":"Cedula de especialidad o certificacion","page":1,"x":392,"y":478,"w":105,"h":10,"font_size":7},
+    {"key":"doctor_address","label":"Domicilio del medico","page":1,"x":84,"y":543,"w":494,"h":12,"font_size":8},
+    {"key":"doctor_phone","label":"Telefono(s)","page":1,"x":94,"y":563,"w":300,"h":12,"font_size":8},
+    {"key":"document_date","label":"Lugar y fecha","page":2,"x":60,"y":597,"w":200,"h":14,"font_size":8},
+    {"key":"doctor_signature","label":"Firma del medico tratante","page":2,"x":395,"y":578,"w":130,"h":32,"type":"signature"}
+  ]
+}
