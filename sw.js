@@ -3,10 +3,12 @@
 // Asi las pantallas de DocuMed funcionan igual, sin internet y sin otro equipo encendido.
 // herramientas/portatil.py llena VERSION, PRECACHE y PAGINAS al armar la version portatil.
 
-const VERSION = "ce046dee86f5";
-const PRECACHE = ["/", "/biblioteca.css", "/biblioteca.js", "/bitacora.html", "/bitacora.js", "/bosque/bosque-verde.jpg", "/bosque/escarcha-amanecer.jpg", "/bosque/escarcha-sendero.jpg", "/bosque/pinar-panorama.jpg", "/bosque/pinos-contraluz.jpg", "/cie10.js", "/comun.js", "/consentimiento.html", "/consentimiento.js", "/cotizacion.js", "/dictado.js", "/estudio/base.webp", "/estudio/cuarto.webp", "/estudio/frente.webp", "/estudio/lomo-1.webp", "/estudio/lomo-2.webp", "/estudio/lomo-3.webp", "/estudio/lomo-4.webp", "/estudio/lomo-5.webp", "/estudio.js", "/fuentes/CARLITO-LICENCIA.txt", "/fuentes/INTER-LICENCIA.txt", "/fuentes/carlito-cursiva.ttf", "/fuentes/carlito-negrita-cursiva.ttf", "/fuentes/carlito-negrita.ttf", "/fuentes/carlito.ttf", "/fuentes/inter-variable-ext.woff2", "/fuentes/inter-variable.woff2", "/icono-180.png", "/icono-512.png", "/index.html", "/indicaciones.html", "/indicaciones.js", "/inventario.js", "/logo.png", "/manifest.json", "/marca.svg", "/membrete/consent_pie_angeles.png", "/membrete/consent_pie_umo.png", "/membrete/logo_derecho.png", "/membrete/logo_izquierdo.jpeg", "/membrete/logo_pie.png", "/membrete/umo_figura_abajo.png", "/membrete/umo_figura_arriba.png", "/membrete/umo_logo.jpg", "/modulos.css", "/nav.js", "/registrar-sw.js", "/respaldo.html", "/respaldo.js", "/resumen.js", "/styles.css", "/tema.css", "/tema.js"];
-const PAGINAS = ["/indicaciones.html", "/bitacora.html", "/consentimiento.html", "/respaldo.html"];
+const VERSION = "8445a811cd69";
+const PRECACHE = ["/", "/app.js", "/biblioteca.css", "/biblioteca.js", "/bitacora.html", "/bitacora.js", "/bosque/bosque-verde.jpg", "/bosque/escarcha-amanecer.jpg", "/bosque/escarcha-sendero.jpg", "/bosque/pinar-panorama.jpg", "/bosque/pinos-contraluz.jpg", "/cie10.js", "/comun.js", "/consentimiento.html", "/consentimiento.js", "/cotizacion.js", "/dictado.js", "/estudio/base.webp", "/estudio/cuarto.webp", "/estudio/frente.webp", "/estudio/lomo-1.webp", "/estudio/lomo-2.webp", "/estudio/lomo-3.webp", "/estudio/lomo-4.webp", "/estudio/lomo-5.webp", "/estudio.js", "/fuentes/CARLITO-LICENCIA.txt", "/fuentes/INTER-LICENCIA.txt", "/fuentes/carlito-cursiva.ttf", "/fuentes/carlito-negrita-cursiva.ttf", "/fuentes/carlito-negrita.ttf", "/fuentes/carlito.ttf", "/fuentes/inter-variable-ext.woff2", "/fuentes/inter-variable.woff2", "/icono-180.png", "/icono-512.png", "/indicaciones.html", "/indicaciones.js", "/informes-motor.js", "/inventario.js", "/logo.png", "/manifest.json", "/marca.svg", "/membrete/consent_pie_angeles.png", "/membrete/consent_pie_umo.png", "/membrete/logo_derecho.png", "/membrete/logo_izquierdo.jpeg", "/membrete/logo_pie.png", "/membrete/umo_figura_abajo.png", "/membrete/umo_figura_arriba.png", "/membrete/umo_logo.jpg", "/modulos.css", "/nav.js", "/plantillas/atlas.json", "/plantillas/axa.json", "/plantillas/bx_plus.json", "/plantillas/gnp.json", "/plantillas/indice.json", "/plantillas/mapfre.json", "/plantillas/metlife.json", "/plantillas/pdf/ATLAS%20INF%20MEDICO%20FF284%2001-2022.pdf", "/plantillas/pdf/Axa%20Informe%20Medico.pdf", "/plantillas/pdf/BX%2B%20informe%20medico.pdf", "/plantillas/pdf/GNP%20Informe-Medico.pdf", "/plantillas/pdf/MAPFRE%20Informe%20Medico.pdf", "/plantillas/pdf/MetLife%20Informe%20Medico.pdf", "/plantillas/pdf/Plan%20Seguro%20Informe%20Medico.pdf", "/plantillas/pdf/Seguros%20Monterrey%20NYL%20Informe%20Medico.pdf", "/plantillas/plan_seguro.json", "/plantillas/seguros_monterrey.json", "/plantillas/sin_informe.json", "/registrar-sw.js", "/respaldo.html", "/respaldo.js", "/resumen.js", "/styles.css", "/tema.css", "/tema.js", "/vendor/pdf-lib.min.js"];
+const PAGINAS = ["/", "/indicaciones.html", "/bitacora.html", "/consentimiento.html", "/respaldo.html"];
 const CACHE = `documed-${VERSION}`;
+// Informes de aseguradoras: lectura de la nota y llenado del PDF dentro del iPad.
+importScripts("/vendor/pdf-lib.min.js", "/informes-motor.js");
 const TABLAS = ["doctors", "patients", "indicaciones", "esquemas", "enfermeros", "bitacoras", "consentimientos",
   "informes", "cotizaciones", "precios", "resumenes"];
 // Documentos de un paciente: al guardar estos, el paciente se actualiza en el registro (como sync_patient en la Mac).
@@ -29,7 +31,9 @@ self.addEventListener("fetch", (evento) => {
   const url = new URL(evento.request.url);
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith("/api/")) return evento.respondWith(api(evento.request, url));
-  if (url.pathname.startsWith("/files/signatures/")) return evento.respondWith(archivo(decodeURIComponent(url.pathname.split("/").pop())));
+  if (url.pathname.startsWith("/files/signatures/") || url.pathname.startsWith("/files/generated/")) {
+    return evento.respondWith(archivo(decodeURIComponent(url.pathname.split("/").pop())));
+  }
   evento.respondWith((async () => {
     const guardado = await caches.match(evento.request, { ignoreSearch: true });
     if (guardado) return guardado;
@@ -128,18 +132,152 @@ async function guardar(tabla, data) {
   return data;
 }
 
-// Lo capturado en un documento pasa al registro del paciente para que los demas modulos lo compartan.
+// Lo capturado en un documento pasa al registro del paciente para que los demas modulos lo compartan (sync_patient).
 async function sincronizarPaciente(data) {
   const nombre = espacios(data.patient_full_name);
-  if (!nombre) return;
+  if (!nombre) return null;
   const previo = await duplicado("patients", { patient_full_name: nombre, patient_birth_date: data.patient_birth_date, doctor_id: data.doctor_id }) || {};
   const paciente = previo.id ? { id: previo.id } : { patient_full_name: nombre };
   if (data.doctor_id && !previo.doctor_id) paciente.doctor_id = data.doctor_id;
+  // Peso, talla, ECOG, etapa y antecedentes: manda lo mas reciente. Diagnostico y nacimiento: solo si faltaban.
   const recientes = [["patient_weight", "weight"], ["patient_height", "height"], ["ecog", "ecog"], ["stage", "stage"],
-    ["allergies", "allergies"], ["comorbidities", "comorbidities"], ["patient_sex", "patient_sex"]];
+    ["allergies", "allergies"], ["comorbidities", "comorbidities"], ["patient_sex", "patient_sex"],
+    ["patient_address", "patient_address"], ["patient_identification", "patient_identification"],
+    ["patient_phone", "patient_phone"], ["patient_email", "patient_email"]];
   for (const [destino, origen] of recientes) if (espacios(data[origen])) paciente[destino] = espacios(data[origen]);
-  for (const campo of ["diagnosis", "patient_birth_date"]) if (espacios(data[campo]) && !previo[campo]) paciente[campo] = espacios(data[campo]);
-  if (Object.keys(paciente).length > 1 || !previo.id) await guardar("patients", paciente);
+  for (const campo of ["diagnosis", "patient_birth_date", "clinical_summary", "treatment_sequence"]) {
+    if (espacios(data[campo]) && !previo[campo]) paciente[campo] = String(data[campo]).trim();
+  }
+  if (Object.keys(paciente).length > 1 || !previo.id) return guardar("patients", paciente);
+  return previo;
+}
+
+// Al generar un informe, el paciente queda en el registro (sync_patient_from_report).
+function sincronizarDesdeInforme(valores, doctorId) {
+  return sincronizarPaciente({ ...valores, doctor_id: doctorId, weight: valores.patient_weight, height: valores.patient_height,
+    stage: valores.stage || valores.tnm_stage });
+}
+
+/* ---------- Informes de aseguradoras ---------- */
+
+async function deLaApp(ruta) {
+  const guardado = await caches.match(ruta);
+  const respuesta = guardado || await fetch(ruta);
+  if (!respuesta.ok) throw new Error(`Falta ${ruta} en DocuMed portátil.`);
+  return respuesta;
+}
+
+async function plantilla(id) {
+  if (!/^[a-z0-9_]+$/i.test(String(id || ""))) throw new Error(`Plantilla no encontrada: ${id}`);
+  return (await deLaApp(`/plantillas/${id}.json`)).json();
+}
+
+// Formato en blanco de la aseguradora (viene con la app) o el PDF que se cargo para esta sesion.
+async function pdfDeSesion(sesion) {
+  if (sesion.pdf) return new Uint8Array(await sesion.pdf.arrayBuffer());
+  if (!sesion.plantilla_pdf) return null;
+  return new Uint8Array(await (await deLaApp(`/plantillas/pdf/${encodeURIComponent(sesion.plantilla_pdf)}`)).arrayBuffer());
+}
+
+const guardarArchivo = (nombre, tipo, datos) => operacion("archivos", "readwrite", (s) => s.put({ nombre, tipo, datos }));
+const leerArchivo = (nombre) => operacion("archivos", "readonly", (s) => s.get(nombre));
+const borrarArchivo = (nombre) => operacion("archivos", "readwrite", (s) => s.delete(nombre));
+
+async function abrirSesion(tpl, pdf, nota) {
+  const id = nuevoId();
+  const sinPdf = Boolean(tpl.no_pdf);
+  const sesion = { id, template_id: tpl.id, pdf: sinPdf ? null : pdf || null, plantilla_pdf: sinPdf || pdf ? "" : (tpl.pdf_file || ""), nota: nota || "" };
+  await guardarArchivo(`sesion_${id}`, "application/json", sesion);
+  const bytes = await pdfDeSesion(sesion);
+  return {
+    sesion,
+    pdf_info: bytes ? await InformesMotor.infoPdf(bytes) : null,
+    pdf_name: bytes ? (pdf ? pdf.name : tpl.pdf_file) : "",
+    pdf_source: sinPdf ? "ninguno" : pdf ? "cargado" : "plantilla",
+  };
+}
+
+async function sesionGuardada(id) {
+  const fila = await leerArchivo(`sesion_${String(id || "")}`);
+  if (!fila) throw new Error("La sesión del informe ya no existe: vuelve a analizar la nota.");
+  return fila.datos;
+}
+
+async function analizar(pedido) {
+  const formulario = await pedido.formData();
+  const tpl = await plantilla(formulario.get("template_id") || "gnp");
+  const nota = formulario.get("note");
+  const pdf = formulario.get("pdf");
+  if (!nota || !nota.name) return json({ error: "Falta la nota medica (Word o PDF)" }, 400);
+  const extension = (nota.name.match(/\.[^.]+$/) || [""])[0].toLowerCase();
+  if (extension === ".pdf") return json({ error: "En el iPad la nota debe ser el archivo de Word (.docx). Las notas en PDF se leen en la Mac." }, 400);
+  if (extension !== ".docx") return json({ error: "La nota debe ser un archivo de Word (.docx) o PDF" }, 400);
+  const pdfCargado = !tpl.no_pdf && pdf && pdf.name && pdf.size ? pdf : null;
+  if (!tpl.no_pdf && !pdfCargado && !tpl.pdf_file) {
+    return json({ error: "Esta plantilla no tiene un PDF en blanco incluido; carga el PDF del informe" }, 400);
+  }
+  let texto;
+  try {
+    texto = await InformesMotor.leerDocx(new Uint8Array(await nota.arrayBuffer()));
+  } catch (error) {
+    return json({ error: error.message }, 400);
+  }
+  const lectura = InformesMotor.leerNota(texto);
+  const faltan = [];
+  for (const campo of tpl.fields || []) {
+    if (campo.type !== "signature" && !lectura.values[campo.key] && !faltan.includes(campo.key)) faltan.push(campo.key);
+  }
+  const abierta = await abrirSesion(tpl, pdfCargado, nota.name);
+  return json({
+    session_id: abierta.sesion.id, template: tpl, values: lectura.values, missing: faltan, note_text_preview: texto.slice(0, 4000),
+    sources: lectura.sources, consultation: lectura.consultation,
+    pdf_info: abierta.pdf_info, pdf_name: abierta.pdf_name, pdf_source: abierta.pdf_source,
+  });
+}
+
+async function llenar(datos, guardarPdf) {
+  const sesion = await sesionGuardada(datos.session_id);
+  const tpl = await plantilla(datos.template_id || sesion.template_id);
+  const bytes = await pdfDeSesion(tpl.no_pdf ? {} : (datos.template_id && datos.template_id !== sesion.template_id
+    ? { plantilla_pdf: tpl.pdf_file } : sesion));
+  if (!bytes) throw new Error("Este informe no lleva PDF de aseguradora.");
+  let firma = null;
+  if (guardarPdf && datos.signature_file) {
+    const fila = await leerArchivo(String(datos.signature_file).split("/").pop());
+    if (fila) firma = new Uint8Array(await new Response(fila.datos).arrayBuffer());
+  }
+  const resultado = await InformesMotor.llenarInforme({
+    pdfBytes: bytes, plantilla: tpl, valores: datos.values || {}, firma, editable: datos.editable !== false,
+  });
+  return { ...resultado, tpl };
+}
+
+function marcaDeTiempo() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+async function generar(datos) {
+  const { bytes, avisos, tpl } = await llenar(datos, true);
+  const nombre = `informe_lleno_${tpl.id}_${marcaDeTiempo()}.pdf`;
+  await guardarArchivo(nombre, "application/pdf", new Blob([bytes], { type: "application/pdf" }));
+  const valores = datos.values || {};
+  const doctorId = String(datos.doctor_id || valores.doctor_id || "");
+  const registro = await guardar("informes", {
+    doctor_id: doctorId,
+    patient_full_name: espacios(valores.patient_full_name),
+    diagnosis: espacios(valores.diagnosis),
+    template_id: tpl.id,
+    template_name: tpl.name || tpl.id,
+    file: nombre,
+    doc_date: ahora(),
+    values: Object.fromEntries(Object.entries(valores)
+      .filter(([, v]) => ["string", "number"].includes(typeof v) && String(v).trim())
+      .map(([k, v]) => [k, String(v).trim()])),
+  });
+  await sincronizarDesdeInforme(valores, doctorId);
+  return json({ ok: true, item: registro, file: nombre, url: `/files/generated/${nombre}`, warnings: avisos });
 }
 
 // Transcripcion de Plaud en texto (TXT, SRT, VTT, MD): sin numeros de bloque, horas ni rotulos de hablante.
@@ -185,6 +323,7 @@ async function api(pedido, url) {
       // La hoja de Google y la firma electronica usan la clave secreta del script de Google: solo desde la Mac.
       if (ruta === "/api/google/estado") return json({ configurado: false, editor: "", portatil: true });
       if (ruta === "/api/informes") return json({ items: await listar("informes"), sueltos: [] });
+      if (ruta === "/api/templates") return (await deLaApp("/plantillas/indice.json")).clone();
       if (TABLAS.includes(tabla)) return json({ items: await listar(tabla) });
       return noDisponible();
     }
@@ -198,6 +337,7 @@ async function api(pedido, url) {
       await operacion("archivos", "readwrite", (s) => s.put({ nombre, tipo: imagen.type || "image/png", datos: imagen }));
       return json({ ok: true, file: nombre, url: `/files/signatures/${nombre}` });
     }
+    if (ruta === "/api/analyze") return await analizar(pedido);
     if (ruta === "/api/plaud/texto") {
       const formulario = await pedido.formData();
       const archivoPlaud = formulario.get("file");
@@ -209,6 +349,21 @@ async function api(pedido, url) {
       return texto ? json({ texto }) : json({ error: "El archivo de Plaud no trae texto." }, 400);
     }
     const datos = await pedido.json().catch(() => ({}));
+    if (ruta === "/api/sessions/nueva") {
+      const tpl = await plantilla(datos.template_id);
+      if (!tpl.no_pdf && !tpl.pdf_file) {
+        return json({ error: "Esta plantilla no incluye el formato en blanco: analiza la nota cargando tambien el PDF del informe" }, 400);
+      }
+      const abierta = await abrirSesion(tpl, null, "");
+      return json({ session_id: abierta.sesion.id, template: tpl, pdf_info: abierta.pdf_info, pdf_name: abierta.pdf_name, pdf_source: abierta.pdf_source });
+    }
+    if (ruta === "/api/sessions/clear") {
+      if (!/^[0-9a-f]{32}$/.test(String(datos.session_id || ""))) return json({ error: "Sesion no valida" }, 400);
+      await borrarArchivo(`sesion_${datos.session_id}`);
+      return json({ ok: true });
+    }
+    if (ruta === "/api/revisar") return json({ warnings: (await llenar(datos, false)).avisos });
+    if (ruta === "/api/generate") return await generar(datos);
     if (ruta === "/api/patients/delete") {
       const nombre = identidad(datos.name);
       if (!nombre) return json({ error: "Falta el nombre del paciente." }, 400);
