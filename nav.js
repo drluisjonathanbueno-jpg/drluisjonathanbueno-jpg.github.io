@@ -1,6 +1,38 @@
 // Navegacion comun a todas las ventanas de DocuMed: marca, pestañas de modulos, menu de cuenta,
 // barra inferior en telefono, cambio Datos / Vista previa y avisos flotantes.
 
+// DocuMed portatil (iPad): Safari pierde los archivos de un FormData cuando el pedido pasa por el service worker
+// ("TypeError"). Con service worker, el formulario se arma aqui como bytes (multipart) y asi llega completo.
+(() => {
+  if (!("serviceWorker" in navigator) || typeof window.fetch !== "function") return;
+  const fetchOriginal = window.fetch.bind(window);
+  const comillas = (t) => String(t).replace(/"/g, "%22").replace(/[\r\n]/g, " ");
+  window.fetch = async (recurso, opciones) => {
+    if (!navigator.serviceWorker.controller || !opciones || !(opciones.body instanceof FormData)) {
+      return fetchOriginal(recurso, opciones);
+    }
+    const limite = `----DocuMed${Math.random().toString(16).slice(2)}${Date.now().toString(16)}`;
+    const codificar = new TextEncoder();
+    const partes = [];
+    for (const [nombre, valor] of opciones.body.entries()) {
+      if (typeof valor === "string") {
+        partes.push(codificar.encode(`--${limite}\r\nContent-Disposition: form-data; name="${comillas(nombre)}"\r\n\r\n${valor}\r\n`));
+      } else {
+        partes.push(codificar.encode(`--${limite}\r\nContent-Disposition: form-data; name="${comillas(nombre)}"; filename="${comillas(valor.name || "archivo")}"\r\nContent-Type: ${valor.type || "application/octet-stream"}\r\n\r\n`));
+        partes.push(new Uint8Array(await valor.arrayBuffer()));
+        partes.push(codificar.encode("\r\n"));
+      }
+    }
+    partes.push(codificar.encode(`--${limite}--\r\n`));
+    const cuerpo = new Uint8Array(partes.reduce((suma, p) => suma + p.length, 0));
+    let desde = 0;
+    for (const p of partes) { cuerpo.set(p, desde); desde += p.length; }
+    const encabezados = new Headers(opciones.headers || {});
+    encabezados.set("Content-Type", `multipart/form-data; boundary=${limite}`);
+    return fetchOriginal(recurso, { ...opciones, body: cuerpo, headers: encabezados });
+  };
+})();
+
 const MODULOS = [
   { href: "/", corto: "Informes", titulo: "Informes de aseguradoras", icono: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>' },
   { href: "/indicaciones.html", corto: "Indicaciones", titulo: "Indicaciones médicas", icono: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>' },
