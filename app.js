@@ -1571,6 +1571,63 @@ async function requestGenerate() {
   setStatus(`Revision: ${partes.join(" y ")}.`);
 }
 
+// Acciones del PDF generado. En el iPad (y en la app instalada) abrir el PDF aparte dejaba la pantalla sin forma de
+// volver: ahi se usa la hoja de Compartir de Apple, que trae Imprimir, Guardar en Archivos, Mail y WhatsApp.
+const ES_IPAD = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+function nombrePdf(url) {
+  return decodeURIComponent(String(url || "").split("?")[0].split("/").pop() || "informe.pdf");
+}
+
+function puedeCompartirArchivos() {
+  try {
+    return Boolean(navigator.canShare && navigator.canShare({ files: [new File([""], "prueba.pdf", { type: "application/pdf" })] }));
+  } catch (_) {
+    return false;
+  }
+}
+
+function mostrarAccionesPdf(url) {
+  $("savePdf").href = url;
+  $("savePdf").setAttribute("download", nombrePdf(url));
+  const compartir = puedeCompartirArchivos();
+  $("sharePdf").classList.toggle("hidden", !compartir);
+  // En el iPad Imprimir esta dentro de Compartir; abrir el PDF en otra ventana no tiene boton para regresar.
+  $("printPdf").classList.toggle("hidden", ES_IPAD && compartir);
+  if (ES_IPAD) $("downloadLink").classList.add("hidden");
+  $("pdfActions").classList.remove("hidden");
+  $("pdfPreview").classList.remove("hidden");
+}
+
+function cerrarVistaPrevia() {
+  $("pdfPreview").removeAttribute("src");
+  $("pdfActions").classList.add("hidden");
+}
+
+async function compartirPdf() {
+  const url = $("savePdf").getAttribute("href");
+  if (!url) return;
+  try {
+    const blob = await (await fetch(url)).blob();
+    const archivo = new File([blob], nombrePdf(url), { type: "application/pdf" });
+    await navigator.share({ files: [archivo], title: nombrePdf(url) });
+  } catch (error) {
+    if (error && error.name === "AbortError") return; // el usuario cerro la hoja de Compartir
+    setStatus(`No se pudo compartir el PDF: ${error.message}`);
+  }
+}
+
+function imprimirPdf() {
+  if (ES_IPAD && puedeCompartirArchivos()) return compartirPdf();
+  const marco = $("pdfPreview");
+  try {
+    marco.contentWindow.focus();
+    marco.contentWindow.print();
+  } catch (_) {
+    window.open($("savePdf").getAttribute("href"), "_blank", "noopener");
+  }
+}
+
 function usarResumen(clave, resumen) {
   state.values[clave] = resumen;
   mirrorToCards([clave]);
@@ -1604,6 +1661,7 @@ async function generatePdf() {
   $("libraryLink").href = `/biblioteca.html?paciente=${encodeURIComponent(paciente)}`;
   $("libraryLink").classList.toggle("hidden", !paciente);
   $("pdfPreview").src = data.url;
+  mostrarAccionesPdf(data.url);
   const warnings = [...(data.warnings || [])];
   if (wantsSignature && !state.signatureFile) warnings.push("sin firma: no hay firma capturada para el medico");
   showWarnings(warnings);
@@ -1702,7 +1760,7 @@ async function clearData() {
   $("downloadLink").classList.add("hidden");
   $("downloadLink").removeAttribute("href");
   $("libraryLink").classList.add("hidden");
-  $("pdfPreview").removeAttribute("src");
+  cerrarVistaPrevia();
   window.scrollTo({ top: 0 });
   if (sessionId) {
     await api("/api/sessions/clear", {
@@ -1783,6 +1841,12 @@ document.addEventListener("DOMContentLoaded", () => {
   prepararImportacion();
   $("modifyPatient").addEventListener("click", () => { try { modifyPatient(); } catch (error) { report(error); } });
   $("generatePdf").addEventListener("click", () => requestGenerate().catch(report));
+  $("sharePdf").addEventListener("click", () => compartirPdf());
+  $("printPdf").addEventListener("click", () => imprimirPdf());
+  $("closePreview").addEventListener("click", () => {
+    cerrarVistaPrevia();
+    $("exportPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   $("saveNoteData").addEventListener("click", () => withProcessing(saveNoteData).catch(report));
   document.querySelectorAll(".ir-consentimiento").forEach((boton) => boton.addEventListener("click", irAConsentimiento));
   $("generateAnyway").addEventListener("click", () => {

@@ -22,6 +22,12 @@
   -webkit-text-size-adjust: 100%;
 }
 
+/* Un elemento con el atributo hidden nunca se ve ni recibe toques, aunque su clase le ponga display. */
+[hidden] {
+  display: none !important;
+}
+
+
 * {
   box-sizing: border-box;
 }
@@ -1884,6 +1890,16 @@ label {
   transform-origin: top right;
   transition: opacity .16s var(--ease-out), transform .16s var(--ease-out);
   z-index: 1000;
+}
+
+/* Cerrado no ocupa lugar ni recibe toques: "display: grid" anulaba el atributo hidden y el menu invisible
+   seguia encima de la pagina (un toque ahi cambiaba a modo noche). */
+.cuenta-menu[hidden] {
+  display: none;
+}
+
+.cuenta-menu:not(.abierto) {
+  pointer-events: none;
 }
 
 .cuenta-menu.abierto {
