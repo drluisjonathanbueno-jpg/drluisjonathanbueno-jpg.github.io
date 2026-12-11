@@ -13,7 +13,7 @@
     {"key":"diagnosis","label":"Diagnostico (lateralidad y zona afectada)","page":0,"x":15.8,"y":515.5,"w":460.8,"h":75.6,"font_size":8,"pdf_field":"untitled25"},
     {"key":"patient_current_state","label":"Evolucion del diagnostico","page":0,"x":16.6,"y":623.5,"w":290,"h":42.5,"font_size":7,"pdf_field":"untitled32"},
     {"key":"diagnosis_cie10","label":"Codigo CIE-10","page":0,"x":390,"y":612,"w":84,"h":12,"font_size":8},
-    {"key":"current_status","label":"Resultado de exploracion y estudios","page":1,"x":16.6,"y":44.6,"w":576,"h":38.9,"font_size":7,"pdf_field":"untitled47"},
+    {"key":"physical_exam_studies","label":"Resultado de exploracion y estudios","from":["physical_exam","studies"],"page":1,"x":16.6,"y":44.6,"w":576,"h":38.9,"font_size":7,"pdf_field":"untitled47"},
     {"key":"patient_weight","label":"Peso","page":1,"x":56.9,"y":87.8,"w":121.7,"h":10.8,"font_size":8,"pdf_field":"untitled48"},
     {"key":"patient_height","label":"Talla","page":1,"x":249.8,"y":87.8,"w":121.7,"h":10.8,"font_size":8,"pdf_field":"untitled49"},
     {"key":"treatment","label":"Descripcion del tratamiento a realizar","page":1,"x":16.6,"y":296.6,"w":576,"h":46.1,"font_size":7,"pdf_field":"untitled56"},

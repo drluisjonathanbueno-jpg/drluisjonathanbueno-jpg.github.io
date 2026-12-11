@@ -15,7 +15,7 @@
     {"key":"patient_current_state","label":"Observaciones (estado actual)","page":1,"x":33,"y":215.5,"w":545,"h":41.5,"font_size":7},
     {"key":"hospital_name","label":"Hospital donde se realizara el tratamiento","page":1,"x":33,"y":346,"w":200,"h":40,"font_size":8},
     {"key":"treatment_schedule_date","label":"Fecha de programacion de tratamiento (fecha de ingreso)","type":"date","date_format":"ddmmyy","comb":true,"page":1,"x":400,"y":389.5,"w":92,"h":10,"font_size":7},
-    {"key":"current_status","label":"Resultado de exploracion fisica y estudios","page":1,"x":33,"y":285.5,"w":545,"h":33.5,"font_size":7},
+    {"key":"physical_exam_studies","label":"Resultado de exploracion fisica y estudios","from":["physical_exam","studies"],"page":1,"x":33,"y":285.5,"w":545,"h":33.5,"font_size":7},
     {"key":"doctor_full_name","label":"Nombre del medico","page":1,"x":33,"y":435,"w":545,"h":11,"font_size":9},
     {"key":"doctor_specialty","label":"Especialidad","page":1,"x":33,"y":466,"w":250,"h":12,"font_size":8},
     {"key":"doctor_license","label":"Cedula profesional","page":1,"x":292,"y":472,"w":90,"h":11,"font_size":8},

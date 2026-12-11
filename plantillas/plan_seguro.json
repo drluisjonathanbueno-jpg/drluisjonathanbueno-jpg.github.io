@@ -14,7 +14,7 @@
     {"key":"pathological_history","label":"Antecedentes patologicos: Otros","page":0,"x":91.7,"y":526.1,"w":480.9,"h":15.2,"font_size":7,"pdf_field":"Patológicos 8"},
     {"key":"symptoms","label":"Padecimiento actual (signos, sintomas, evolucion)","page":1,"x":41.2,"y":215.8,"w":386.6,"h":105.1,"font_size":7,"pdf_field":"Padecimiento actual"},
     {"key":"diagnosis","label":"Diagnostico definitivo","page":1,"x":41.2,"y":345.9,"w":386.6,"h":105.1,"font_size":8,"pdf_field":"diagnóstico definitivo"},
-    {"key":"current_status","label":"Resultado de exploracion fisica y estudios","page":2,"x":40.7,"y":72.5,"w":530.1,"h":72.1,"font_size":7,"pdf_field":"diagnóstico definitivo 1"},
+    {"key":"physical_exam_studies","label":"Resultado de exploracion fisica y estudios","from":["physical_exam","studies"],"page":2,"x":40.7,"y":72.5,"w":530.1,"h":72.1,"font_size":7,"pdf_field":"diagnóstico definitivo 1"},
     {"key":"treatment","label":"Descripcion del tratamiento","page":2,"x":42.5,"y":347.7,"w":382.7,"h":79.4,"font_size":7,"pdf_field":"Descripción del Tratamiento 2"},
     {"key":"hospital_name","label":"Hospital donde se realizara el tratamiento","page":2,"x":87.3,"y":594.6,"w":218.7,"h":17.1,"font_size":8,"pdf_field":"HOSPITAL 2"},
     {"key":"treatment_schedule_date","label":"Fecha de programacion de tratamiento (fecha de ingreso)","type":"date","date_format":"dd/mm/yyyy","page":2,"x":126.6,"y":634.2,"w":179.4,"h":15.2,"font_size":8,"max_font_size":8,"pdf_field":"Fecha 4"},
