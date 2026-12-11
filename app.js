@@ -1393,6 +1393,77 @@ function focusField(key) {
   if (control) control.focus({ preventScroll: true });
 }
 
+// Resumen automatico de un texto que no cabe en su recuadro: abreviaturas medicas usuales (sin punto, para no
+// confundirlas con el fin de una oracion), frases de relleno
+// fuera y, si aun sobra, solo las primeras oraciones completas. Es una sugerencia: el medico decide si la usa.
+const ABREVIATURAS = [
+  [/\btomograf[ií]a por emisi[oó]n de positrones\b/gi, "PET"],
+  [/\btomograf[ií]a (?:axial )?(?:computada|computarizada)\b/gi, "TAC"],
+  [/\btomograf[ií]a\b/gi, "TAC"],
+  [/\bresonancia magn[eé]tica\b/gi, "RM"],
+  [/\bquimioterapia\b/gi, "QT"],
+  [/\bradioterapia\b/gi, "RT"],
+  [/\binmunoterapia\b/gi, "IT"],
+  [/\bdiagn[oó]stico\b/gi, "Dx"],
+  [/\btratamiento\b/gi, "Tx"],
+  [/\bantecedentes?\b/gi, "Ant"],
+  [/\bpaciente (?:quien|que)\b/gi, "Pte"],
+  [/\bpaciente\b/gi, "Pte"],
+  [/\bmasculino\b/gi, "masc"],
+  [/\bfemenino\b/gi, "fem"],
+  [/\bizquierd[oa]s?\b/gi, "izq"],
+  [/\bderech[oa]s?\b/gi, "der"],
+  [/\baproximadamente\b/gi, "aprox"],
+  [/\blaboratorios?\b/gi, "labs"],
+  [/\bbiopsia\b/gi, "Bx"],
+  [/\bmet[aá]stasis\b/gi, "mets"],
+  [/\bintravenos[oa]\b/gi, "IV"],
+  [/\bv[ií]a oral\b/gi, "VO"],
+  [/\bfrecuencia card[ií]aca\b/gi, "FC"],
+  [/\bfrecuencia respiratoria\b/gi, "FR"],
+  [/\btensi[oó]n arterial\b/gi, "TA"],
+  [/\bsin alteraciones\b/gi, "s/a"],
+  [/\bcon la presencia de\b/gi, "con"],
+  [/\ba nivel de(?:l)?\b/gi, "en"],
+  [/\bse (?:realiza|realiz[oó]|reporta|observa|evidencia)\b\s*/gi, ""],
+  [/\bcada\b/gi, "c/"],
+  [/\bsemanas\b/gi, "sem"],
+  [/\bkilogramos\b/gi, "kg"],
+  [/\bcent[ií]metros\b/gi, "cm"],
+  [/\bmiligramos\b/gi, "mg"],
+];
+
+function resumirTexto(texto, limite) {
+  let resumen = String(texto || "").replace(/\s+/g, " ").trim();
+  if (!limite || resumen.length <= limite) return resumen;
+  for (const [patron, corto] of ABREVIATURAS) resumen = resumen.replace(patron, corto);
+  resumen = resumen.replace(/\s+([.,;:])/g, "$1").replace(/\.{2,}/g, ".").replace(/\s+/g, " ").trim()
+    .replace(/(^|[.?]\s+)([a-záéíóúñ])/g, (_, antes, letra) => antes + letra.toUpperCase());
+  if (resumen.length <= limite) return resumen;
+  // Oraciones completas desde el principio mientras quepan.
+  const oraciones = resumen.match(/[^.;]+[.;]?/g) || [resumen];
+  let armado = "";
+  for (const oracion of oraciones) {
+    const siguiente = (armado + oracion).trim();
+    if (siguiente.length > limite) break;
+    armado = `${armado}${oracion}`;
+  }
+  if (armado.trim().length >= limite * 0.5) return armado.trim();
+  // Una sola oracion muy larga: se corta en la ultima palabra que cabe.
+  let corte = resumen.slice(0, Math.max(0, limite - 3));
+  corte = corte.slice(0, Math.max(corte.lastIndexOf(" "), 1));
+  // Sin dejar un parentesis abierto a medias: "EC IA (pT1a pN0..." -> "EC IA..."
+  const abierto = corte.lastIndexOf("(");
+  if (abierto > corte.lastIndexOf(")") && abierto > limite * 0.4) corte = corte.slice(0, abierto);
+  return `${corte.replace(/[\s,;:(]+$/, "")}...`;
+}
+
+// "Tratamiento: el texto no cabe completo, resumelo (caben ~420 de 610 caracteres)" -> 420
+function cupoDelAviso(aviso) {
+  const m = /no cabe completo.*caben ~(\d+) de (\d+)/.exec(aviso);
+  return m ? Number(m[1]) : null;
+}
+
 // Revision antes de generar: fechas mal escritas, preguntas sin contestar y, ensayando la generacion,
 // los textos que no caben en su recuadro o las opciones que el formato no reconoce.
 async function requestGenerate() {
@@ -1446,7 +1517,33 @@ async function requestGenerate() {
     }
     list.appendChild(item);
   };
-  for (const aviso of avisos) renglon(aviso, (campoDe(aviso) || {}).key, "aviso-corregir");
+  const resumenes = [];
+  for (const aviso of avisos) {
+    const campo = campoDe(aviso);
+    renglon(aviso, (campo || {}).key, "aviso-corregir");
+    const cupo = cupoDelAviso(aviso);
+    if (!campo || cupo === null) continue;
+    // Margen del 5 %: las abreviaturas cambian el ancho de las letras.
+    const resumen = resumirTexto(state.values[campo.key], Math.floor(cupo * 0.95));
+    if (!resumen || resumen === String(state.values[campo.key] || "").trim()) continue;
+    resumenes.push([campo.key, resumen]);
+    const caja = document.createElement("li");
+    caja.className = "resumen-auto";
+    const titulo = document.createElement("strong");
+    titulo.textContent = `Resumen automático (${resumen.length} de ${cupo} caracteres)`;
+    const texto = document.createElement("p");
+    texto.textContent = resumen;
+    const usar = document.createElement("button");
+    usar.type = "button";
+    usar.textContent = "Usar este resumen";
+    usar.addEventListener("click", () => {
+      usarResumen(campo.key, resumen);
+      $("pendingDialog").classList.add("hidden");
+      requestGenerate();
+    });
+    caja.append(titulo, texto, usar);
+    list.appendChild(caja);
+  }
   for (const field of unanswered) renglon(`Sin contestar: ${field.label || field.key}`, field.key, "");
   const primero = (avisos.map((aviso) => campoDe(aviso)).find(Boolean) || unanswered[0] || {}).key;
   $("answerPending").textContent = avisos.length ? "Corregir ahora" : "Contestar ahora";
@@ -1454,9 +1551,30 @@ async function requestGenerate() {
     $("pendingDialog").classList.add("hidden");
     if (primero) focusField(primero);
   };
+  // Con varios resumenes, un boton los aplica todos y vuelve a revisar.
+  let todos = $("useAllSummaries");
+  if (!todos) {
+    todos = document.createElement("button");
+    todos.type = "button";
+    todos.id = "useAllSummaries";
+    $("answerPending").before(todos);
+  }
+  todos.textContent = resumenes.length > 1 ? `Usar los ${resumenes.length} resúmenes automáticos` : "Usar el resumen automático";
+  todos.classList.toggle("hidden", !resumenes.length);
+  todos.onclick = () => {
+    for (const [clave, resumen] of resumenes) usarResumen(clave, resumen);
+    $("pendingDialog").classList.add("hidden");
+    requestGenerate();
+  };
   $("pendingDialog").classList.remove("hidden");
   $("answerPending").focus();
   setStatus(`Revision: ${partes.join(" y ")}.`);
+}
+
+function usarResumen(clave, resumen) {
+  state.values[clave] = resumen;
+  mirrorToCards([clave]);
+  setStatus("Resumen automático aplicado: revísalo en su campo antes de enviar el informe.");
 }
 
 async function generatePdf() {

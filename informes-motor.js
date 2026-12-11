@@ -839,18 +839,59 @@ const InformesMotor = (() => {
     return [salida, avisos];
   }
 
+  const TAMANOS = [12, 11, 10, 9, 8, 7, 6, 5];
+  const INTERLINEA_FILAS = 1.15; // alto de cada renglon al dividir en filas un campo de una linea
+
   function letraQueCabe(medir, texto, rect, multirenglon) {
-    const ancho = rect.width - 4;
-    for (const tam of [12, 11, 10, 9, 8, 7, 6]) {
-      if (!multirenglon) {
-        if ((tam * 1.2 <= rect.height || tam === 6) && medir(texto, tam) <= ancho) return tam;
-        continue;
-      }
-      const caracteres = Math.max(1, Math.floor(ancho / (tam * 0.5)));
-      if (envolver(texto, caracteres).length * tam * 1.2 <= rect.height - 2) return tam;
-    }
-    return null;
+    return planDeLetra(medir, texto, rect, multirenglon, false)[0];
   }
+
+  // fit_plan: [tamano, en varias filas]. Un campo de una linea, si es lo bastante alto, se divide en filas.
+  function planDeLetra(medir, texto, rect, multirenglon, dividir = true) {
+    const ancho = rect.width - 4;
+    if (!multirenglon) {
+      for (const tam of TAMANOS) {
+        if ((tam * 1.2 <= rect.height || tam <= 6) && medir(texto, tam) <= ancho) return [tam, false];
+      }
+      if (dividir) {
+        for (const tam of TAMANOS) {
+          const filas = Math.floor(rect.height / (tam * INTERLINEA_FILAS));
+          if (filas >= 2 && filasOcupadas(medir, texto, ancho, tam) <= filas) return [tam, true];
+        }
+      }
+      return [null, false];
+    }
+    for (const tam of TAMANOS) {
+      const caracteres = Math.max(1, Math.floor(ancho / (tam * 0.5)));
+      if (envolver(texto, caracteres).length * tam * 1.2 <= rect.height - 2) return [tam, true];
+    }
+    return [null, true];
+  }
+
+  function filasOcupadas(medir, texto, ancho, tam) {
+    let filas = 1;
+    let renglon = "";
+    for (const palabra of String(texto).split(/\s+/).filter(Boolean)) {
+      const candidato = `${renglon} ${palabra}`.trim();
+      if (renglon && medir(candidato, tam) > ancho) { filas += 1; renglon = palabra; } else renglon = candidato;
+    }
+    return filas;
+  }
+
+  // fitting_capacity: cuantos caracteres del principio caben (por palabras completas).
+  function capacidad(texto, cabe) {
+    const palabras = String(texto).split(/\s+/).filter(Boolean);
+    let bajo = 0;
+    let alto = palabras.length;
+    while (bajo < alto) {
+      const medio = Math.floor((bajo + alto + 1) / 2);
+      if (cabe(palabras.slice(0, medio).join(" "))) bajo = medio; else alto = medio - 1;
+    }
+    return palabras.slice(0, bajo).join(" ").length;
+  }
+
+  const noCabe = (etiqueta, texto, cupo) =>
+    `${etiqueta}: el texto no cabe completo, resumelo (caben ~${cupo} de ${texto.length} caracteres)`;
 
   function repartir(medir, texto, anchos, tam) {
     const renglones = [];
@@ -878,15 +919,16 @@ const InformesMotor = (() => {
       if (!valor || !filas.length) continue;
       const anchosFila = filas.map((n) => anchos[n]);
       let renglones = null;
-      let tam = 6;
-      for (const t of [10, 9, 8, 7, 6]) {
+      let tam = 5;
+      for (const t of [10, 9, 8, 7, 6, 5]) {
         renglones = repartir(medir, valor, anchosFila, t);
         if (renglones) { tam = t; break; }
       }
       if (!renglones) {
-        tam = 6;
+        tam = 5;
         renglones = repartir(medir, valor, [...anchosFila.slice(0, -1), 1e6], tam);
-        avisos.push(`${campo.label || campo.key}: el texto no cabe completo, resumelo`);
+        const cupo = capacidad(valor, (parte) => repartir(medir, parte, anchosFila, 5) !== null);
+        avisos.push(noCabe(campo.label || campo.key, valor, cupo));
       }
       filas.forEach((nombre, i) => {
         if (renglones[i]) { salida[nombre] = renglones[i]; tamanos[nombre] = tam; }
@@ -963,11 +1005,17 @@ const InformesMotor = (() => {
         if (nombre in tamRenglon) letra(campo, tamRenglon[nombre]);
         else if (nombresFecha.has(nombre)) letra(campo, tamFecha);
         else if (nombre in etiquetas) {
-          const tam = letraQueCabe(medir, String(valor), rect, campo.isMultiline());
-          if (tam === null) avisos.push(`${etiquetas[nombre]}: el texto no cabe completo, resumelo`);
+          const multi = campo.isMultiline();
+          const [tam, filas] = planDeLetra(medir, String(valor), rect, multi);
+          if (tam === null) {
+            const cupo = capacidad(espacios(valor), (parte) => planDeLetra(medir, parte, rect, multi)[0] !== null);
+            avisos.push(noCabe(etiquetas[nombre], espacios(valor), cupo));
+          } else if (filas && !multi) {
+            campo.enableMultiline(); // no cabe en un renglon: el campo se divide en filas
+          }
           const maximo = campo.getMaxLength();
           if (maximo && [...String(valor)].length > maximo) avisos.push(`${etiquetas[nombre]}: el formato admite maximo ${maximo} caracteres`);
-          letra(campo, Math.min(tam || 6, maximos[nombre] || 12));
+          letra(campo, Math.min(tam || 5, maximos[nombre] || 12));
         }
         const maximo = campo.getMaxLength();
         if (maximo && texto.length > maximo) texto = texto.slice(0, maximo);
@@ -1068,22 +1116,25 @@ const InformesMotor = (() => {
           continue;
         }
       }
-      const multirenglon = r.height > 20;
-      const texto = limpiar(multirenglon ? String(valor) : espacios(valor));
+      const esAlto = r.height > 20;
+      const [tam, multirenglon] = planDeLetra(medir, String(valor), r, esAlto);
+      const texto = limpiar(esAlto ? String(valor) : espacios(valor));
       let cabe;
       if (editable) {
-        const tam = letraQueCabe(medir, String(valor), r, multirenglon);
         const f = formulario.createTextField(nombreLibre(campo.key));
         if (multirenglon) f.enableMultiline();
         f.setText(texto);
         f.addToPage(pagina, { ...caja, font: helv, borderWidth: 0, backgroundColor: undefined, borderColor: undefined });
-        letra(f, Math.min(tam || 6, campo.font_size || 8));
+        letra(f, Math.min(tam || 5, campo.font_size || 8));
         f.setAlignment(TextAlignment.Left);
         cabe = tam !== null;
       } else {
         cabe = escribirEnCaja(pagina, helv, medir, caja, espacios(texto), campo.font_size || 8, rgb);
       }
-      if (!cabe) avisos.push(`${campo.label || campo.key}: el texto no cabe completo, resumelo`);
+      if (!cabe) {
+        const plano = espacios(valor);
+        avisos.push(noCabe(campo.label || campo.key, plano, capacidad(plano, (parte) => planDeLetra(medir, parte, r, esAlto)[0] !== null)));
+      }
     }
     formulario.updateFieldAppearances(helv);
     if (llenoNativo && !editable) formulario.flatten();
