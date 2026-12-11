@@ -109,6 +109,10 @@ function unirTexto(antes, texto, multilinea = true) {
   let activo = false;      // el usuario quiere seguir dictando (el navegador corta tras un silencio largo)
   let inicio = 0;          // donde empieza lo dictado en esta frase
   let provisional = 0;     // largo del texto aun no confirmado
+  let vistos = new Set();  // resultados finales ya escritos en esta sesion del reconocedor
+  let arranque = 0;        // cuando empezo la sesion actual
+  let fallidos = 0;        // sesiones seguidas que terminaron casi al empezar (iPad)
+  let reanudar = null;
   let avisoTimer = null;
 
   function avisar(texto, segundos = 4) {
@@ -178,8 +182,15 @@ function unirTexto(antes, texto, multilinea = true) {
     campo.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
+  function arrancar() {
+    vistos = new Set();
+    arranque = Date.now();
+    reconocedor.start();
+  }
+
   function detener() {
     activo = false;
+    clearTimeout(reanudar);
     boton.classList.remove("escuchando");
     boton.setAttribute("aria-pressed", "false");
     if (reconocedor) {
@@ -212,10 +223,16 @@ function unirTexto(antes, texto, multilinea = true) {
     provisional = 0;
     reconocedor.onresult = (evento) => {
       if (!campo) return;
+      fallidos = 0;
+      // Safari (iPad) a veces repite todos los resultados desde el primero: cada frase final se escribe una sola vez.
       let final = "", parcial = "";
-      for (let i = evento.resultIndex; i < evento.results.length; i += 1) {
+      for (let i = 0; i < evento.results.length; i += 1) {
         const r = evento.results[i];
-        if (r.isFinal) final += r[0].transcript; else parcial += r[0].transcript;
+        if (r.isFinal) {
+          if (!vistos.has(i)) { vistos.add(i); final += r[0].transcript; }
+        } else if (i >= evento.resultIndex || !vistos.has(i)) {
+          parcial += r[0].transcript;
+        }
       }
       const multilinea = campo.tagName === "TEXTAREA";
       const antes = campo.value.slice(0, inicio);
@@ -239,7 +256,8 @@ function unirTexto(antes, texto, multilinea = true) {
         network: "El dictado necesita internet (el navegador reconoce la voz en línea).",
         "language-not-supported": "El navegador no reconoce español de México.",
       };
-      if (evento.error === "no-speech" || evento.error === "aborted") return;
+      if (evento.error === "no-speech") return;
+      if (evento.error === "aborted") { activo = false; return; }
       avisar(mensajes[evento.error] || `El dictado se detuvo (${evento.error}).`, 7);
       activo = false;
     };
@@ -249,13 +267,25 @@ function unirTexto(antes, texto, multilinea = true) {
         escribir(inicio, inicio + provisional, "");
         provisional = 0;
       }
+      // Si el reconocedor se cierra una y otra vez nada mas empezar (pasa en el iPad), no se insiste: eso congelaba la pantalla.
+      fallidos = Date.now() - arranque < 1500 ? fallidos + 1 : 0;
+      if (activo && fallidos >= 3) {
+        avisar("El dictado del navegador no responde en este equipo. Usa el micrófono del teclado del iPad.", 8);
+        activo = false;
+      }
       if (activo && campo && document.activeElement === campo) {
-        try { reconocedor.start(); return; } catch (_) { /* se detiene abajo */ }
+        clearTimeout(reanudar);
+        reanudar = setTimeout(() => {
+          if (!activo || !campo || document.activeElement !== campo) return detener();
+          try { arrancar(); } catch (_) { detener(); }
+        }, 300);
+        return;
       }
       detener();
     };
+    fallidos = 0;
     try {
-      reconocedor.start();
+      arrancar();
     } catch (error) {
       return avisar(`No se pudo iniciar el dictado: ${error.message}`, 6);
     }
