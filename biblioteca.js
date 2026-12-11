@@ -424,7 +424,7 @@ function antecedentesHTML(libro) {
       ? `${ultima.summary ? `<p>${esc(ultima.summary)}</p>` : ""}${secuencia.length ? `<ul class="antecedentes">${secuencia.map((linea) => `<li>${esc(linea)}</li>`).join("")}</ul>` : ""}
          <p class="hint">Tomados de las indicaciones del ${esc(fechaDeRegistro(ultima.fecha))}.</p>`
       : `<p class="hint">${libro.id === SIN_PACIENTE ? "Sin antecedentes: estos informes no están ligados a un paciente." : "Sin antecedentes capturados. Se toman del resumen y la secuencia de tratamiento de sus indicaciones médicas."}</p>`}
-    ${libro.id === SIN_PACIENTE ? "" : `<div class="acciones-libro"><a href="/indicaciones.html?paciente=${encodeURIComponent(libro.nombre)}">Nuevas indicaciones</a><a href="/consentimiento.html?paciente=${encodeURIComponent(libro.nombre)}">Consentimiento informado</a><a href="/resumen.html?paciente=${encodeURIComponent(libro.nombre)}">Resumen clínico</a><a href="/?informe=${encodeURIComponent(libro.nombre)}">Nuevo informe de aseguradora</a><a href="/?paciente=${encodeURIComponent(libro.nombre)}">Modificar datos</a><button type="button" class="borrar-paciente" id="borrarPaciente">Borrar paciente</button></div>`}
+    ${libro.id === SIN_PACIENTE ? "" : `<div class="acciones-libro"><a href="/indicaciones.html?paciente=${encodeURIComponent(libro.nombre)}">Nuevas indicaciones</a><a href="/consentimiento.html?paciente=${encodeURIComponent(libro.nombre)}">Consentimiento informado</a><a href="/resumen.html?paciente=${encodeURIComponent(libro.nombre)}" data-requiere-mac>Resumen clínico</a><a href="/?informe=${encodeURIComponent(libro.nombre)}">Nuevo informe de aseguradora</a><a href="/?paciente=${encodeURIComponent(libro.nombre)}">Modificar datos</a><button type="button" class="borrar-paciente" id="borrarPaciente">Borrar paciente</button></div>`}
     <h4>Capítulos</h4>
     <div class="capitulos">${CAPITULOS.map(([tipo, titulo]) => `<button type="button" data-capitulo="${tipo}" aria-current="${tipo === state.capitulo}"><span>${titulo}</span><span class="cuenta">${libro[tipo].length}</span></button>`).join("")}</div>`;
 }
@@ -463,7 +463,7 @@ function cotizacionHTML(item) {
   return `<div class="registro">
     <div class="registro-cabeza"><span class="registro-titulo">${esc(item.plan || item.scheme_name || "Cotización")}</span><span class="registro-fecha">${esc(fechaDeRegistro(item.fecha))}</span></div>
     <p>${esc(dinero(ciclo))} por ciclo · ${esc(dinero(ciclo * ciclos))} por ${ciclos} ciclo(s)</p>
-    <div class="enlaces"><a href="/cotizacion.html?id=${encodeURIComponent(item.id)}">Abrir cotización</a></div>
+    <div class="enlaces"><a href="/cotizacion.html?id=${encodeURIComponent(item.id)}" data-requiere-mac>Abrir cotización</a></div>
   </div>`;
 }
 
@@ -501,7 +501,7 @@ function bitacoraHTML(item) {
       ${llena && item.filled_pdf ? `<a href="/files/bitacoras/${encodeURIComponent(item.filled_pdf)}" target="_blank" rel="noreferrer">Abrir hoja llena (PDF)</a>` : ""}
       ${llena && !item.filled_pdf ? `<a href="/files/bitacoras/${encodeURIComponent(item.filled_file)}" download>Descargar hoja llena (.xlsx)</a>` : ""}
       ${item.sheet_url ? `<a href="${esc(item.sheet_url)}" target="_blank" rel="noreferrer">Ver en Google Sheets</a>` : ""}
-      ${item.sheet_id ? `<button type="button" class="traer-hoja" data-traer="${esc(item.id)}">${llena ? "Actualizar desde Google" : "Traer hoja llena de Google"}</button>` : ""}
+      ${item.sheet_id ? `<button type="button" class="traer-hoja" data-requiere-mac data-traer="${esc(item.id)}">${llena ? "Actualizar desde Google" : "Traer hoja llena de Google"}</button>` : ""}
     </div>
   </div>`;
 }
@@ -547,7 +547,7 @@ function resumenHTML(item) {
     <div class="registro-cabeza"><span class="registro-titulo">Resumen clínico</span><span class="registro-fecha">${esc(fechaDeRegistro(item.fecha))}</span></div>
     <p>${esc([`${ciclos} ciclo(s) resumidos`, item.oncologic_prognosis ? `pronóstico oncológico: ${item.oncologic_prognosis}` : ""].filter(Boolean).join(" · "))}</p>
     ${item.current_condition ? `<p>${esc(item.current_condition)}</p>` : ""}
-    <div class="enlaces"><a href="/resumen.html?id=${encodeURIComponent(item.id)}">Abrir resumen</a></div>
+    <div class="enlaces"><a href="/resumen.html?id=${encodeURIComponent(item.id)}" data-requiere-mac>Abrir resumen</a></div>
   </div>`;
 }
 
@@ -659,6 +659,35 @@ function marcarFuera() {
     boton.classList.toggle("fuera", Boolean(state.abierto) && boton.dataset.libro === state.abierto.id);
   });
 }
+
+// En el iPad un PDF abierto aparte deja la pantalla sin forma de volver: los documentos se abren con la hoja de
+// Compartir de Apple (Ver, Imprimir, Guardar en Archivos, Mail, WhatsApp).
+const BIBLIOTECA_EN_IPAD = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+async function compartirDocumento(enlace) {
+  const ruta = enlace.getAttribute("href");
+  const nombre = decodeURIComponent(ruta.split("/").pop());
+  try {
+    const respuesta = await fetch(ruta);
+    if (!respuesta.ok) throw new Error("Este documento no está en el iPad: vuelve a pasar el respaldo completo desde la Mac.");
+    const blob = await respuesta.blob();
+    const archivo = new File([blob], nombre, { type: blob.type || "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      await navigator.share({ files: [archivo], title: nombre });
+    } else {
+      window.open(URL.createObjectURL(blob), "_blank");
+    }
+  } catch (error) {
+    if (error && error.name !== "AbortError") setStatus(error.message);
+  }
+}
+
+document.addEventListener("click", (evento) => {
+  const enlace = evento.target.closest && evento.target.closest('a[href^="/files/"]');
+  if (!enlace || !BIBLIOTECA_EN_IPAD) return;
+  evento.preventDefault();
+  compartirDocumento(enlace);
+});
 
 document.addEventListener("DOMContentLoaded", async () => {
   try {

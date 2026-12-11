@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <script src="/registrar-sw.js"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="DocuMed" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icono-180.png" />
+    <title>DocuMed - Biblioteca de pacientes</title>
+    <link rel="icon" type="image/svg+xml" href="/marca.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/modulos.css" />
+    <link rel="stylesheet" href="/biblioteca.css" />
+    <link rel="stylesheet" href="/tema.css" />
+    <script src="/tema.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="/marca.svg" alt="DocuMed" />
+        <div>
+          <p class="eyebrow">Procesamiento local/offline</p>
+          <h1>DocuMed</h1>
+        </div>
+      </div>
+      <nav class="modulos-nav" aria-label="Módulos"></nav>
+      <div class="topbar-actions">
+        <div class="status" id="status">Listo</div>
+      </div>
+    </header>
+
+    <main class="biblioteca">
+      <div class="tira" id="tira" role="search">
+        <button type="button" class="tira-asa" id="tiraAsa" aria-label="Mover el buscador" title="Arrastra para mover el buscador">⠿</button>
+        <input id="buscar" type="search" placeholder="Buscar paciente" aria-label="Buscar paciente por nombre o diagnóstico" />
+        <span class="tira-paginas" id="paginador"></span>
+        <button type="button" class="tira-indice" id="abrirIndice" aria-expanded="false" aria-controls="panelIndice" title="Abecedario del librero">Recientes ▾</button>
+        <div class="tira-panel hidden" id="panelIndice">
+          <p class="hint" id="resumen">Un libro por paciente, con todo lo generado en DocuMed.</p>
+          <div class="indice" id="indice" role="group" aria-label="Índice del librero"></div>
+        </div>
+      </div>
+      <div class="sala escena" id="sala">
+        <div class="ventanal" aria-hidden="true">
+          <div class="bosque" id="bosque"></div>
+          <div class="bruma"></div>
+          <canvas class="nieve" id="nieve"></canvas>
+        </div>
+        <img class="base" src="/estudio/cuarto.webp" alt="" aria-hidden="true" />
+        <div class="leds" aria-hidden="true">
+          <span class="bano"></span>
+          <span class="led" style="--y: 22.4%; --giro: -6.8deg"></span>
+          <span class="led" style="--y: 39.95%; --giro: -3.96deg"></span>
+          <span class="led" style="--y: 55.9%; --giro: -2.06deg"></span>
+          <span class="led" style="--y: 77.45%; --giro: 1.03deg"></span>
+        </div>
+        <section class="repisas" id="estante" aria-label="Librero de pacientes"></section>
+        <section class="escritorio" id="lector" aria-label="Escritorio de consulta">
+          <div class="carpeta">
+            <div class="libro-abierto hidden" id="libroAbierto" role="group" aria-labelledby="libroTitulo">
+              <button type="button" class="cerrar-libro" id="cerrarLibro" aria-label="Cerrar el libro y devolverlo al librero">Devolver al librero ✕</button>
+              <section class="pagina izquierda" id="paginaIzquierda"></section>
+              <section class="pagina derecha" id="paginaDerecha"></section>
+              <div class="tapa" id="tapa" aria-hidden="true"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="ficha hidden" id="ficha" role="tooltip"></div>
+    </main>
+
+    <script src="/nav.js"></script>
+    <script src="/comun.js"></script>
+    <script src="/estudio.js"></script>
+    <script src="/biblioteca.js"></script>
+  </body>
+</html>

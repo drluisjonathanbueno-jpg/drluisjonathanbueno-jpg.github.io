@@ -3,7 +3,24 @@
 // cada uno, asi que no importa de donde venga el archivo.
 
 const SIN_PACIENTES = ["doctors", "esquemas", "precios", "enfermeros"];
-const CON_PACIENTES = ["patients", "indicaciones", "bitacoras", "consentimientos", "cotizaciones", "resumenes"];
+const CON_PACIENTES = ["patients", "indicaciones", "bitacoras", "consentimientos", "cotizaciones", "resumenes", "informes"];
+
+// Archivos de los documentos (PDF de informes, consentimientos firmados, hojas llenas de bitacora): viajan dentro del
+// respaldo completo para poder abrirlos desde la Biblioteca del otro equipo. [carpeta en /files/, campo del registro]
+const ARCHIVOS_DE = {
+  informes: [["generated", "file"]],
+  consentimientos: [["consentimientos", "signed_pdf"]],
+  bitacoras: [["bitacoras", "filled_pdf"], ["bitacoras", "filled_file"], ["generated", "xlsx_file"]],
+};
+
+async function archivoComoTexto(carpeta, nombre) {
+  try {
+    const respuesta = await fetch(`/files/${carpeta}/${encodeURIComponent(nombre)}`);
+    return respuesta.ok ? b64(new Uint8Array(await respuesta.arrayBuffer())) : "";
+  } catch (_) {
+    return "";
+  }
+}
 const ITERACIONES = 310000;
 
 const b64 = (bytes) => {
@@ -49,7 +66,22 @@ async function exportar() {
       if (datos) firmas[medico.signature_file] = datos;
     }
   }
-  const contenido = { formato: "documed-datos", version: 1, creado: new Date().toISOString(), con_pacientes: todo, tablas, firmas };
+  const archivos = {};
+  if (todo) {
+    for (const [tabla, campos] of Object.entries(ARCHIVOS_DE)) {
+      for (const item of tablas[tabla] || []) {
+        for (const [carpeta, campo] of campos) {
+          const nombre = item[campo];
+          const clave = `${carpeta}/${nombre}`;
+          if (!nombre || archivos[clave]) continue;
+          setStatus(`Copiando documentos… (${Object.keys(archivos).length + 1})`);
+          const datos = await archivoComoTexto(carpeta, nombre);
+          if (datos) archivos[clave] = datos;
+        }
+      }
+    }
+  }
+  const contenido = { formato: "documed-datos", version: 1, creado: new Date().toISOString(), con_pacientes: todo, tablas, firmas, archivos };
   setStatus("Cifrando…");
   const sal = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -60,13 +92,14 @@ async function exportar() {
   const fecha = new Date().toISOString().slice(0, 10);
   const nombre = `DocuMed ${todo ? "completo" : "sin pacientes"} ${fecha}.documed`;
   const blob = new Blob([archivo], { type: "application/json" });
-  const cuantos = Object.values(tablas).reduce((suma, items) => suma + items.length, 0);
+  const docs = Object.keys(archivos).length;
+  const cuantos = `${Object.values(tablas).reduce((suma, items) => suma + items.length, 0)} registro(s)${docs ? ` y ${docs} documento(s) PDF` : ""}`;
   // En el iPad, la hoja de Compartir deja guardarlo directo en Google Drive o en Archivos.
   const file = new File([blob], nombre, { type: "application/json" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: nombre });
-      return setStatus(`Respaldo listo: ${cuantos} registro(s).`);
+      return setStatus(`Respaldo listo: ${cuantos}.`);
     } catch (error) {
       if (error.name === "AbortError") return setStatus("Exportación cancelada.");
     }
@@ -77,7 +110,7 @@ async function exportar() {
   document.body.appendChild(liga);
   liga.click();
   setTimeout(() => { URL.revokeObjectURL(liga.href); liga.remove(); }, 1000);
-  setStatus(`Respaldo descargado: ${nombre} (${cuantos} registro(s)).`);
+  setStatus(`Respaldo descargado: ${nombre} (${cuantos}).`);
 }
 
 async function subirFirma(base64) {
@@ -132,7 +165,21 @@ async function importar() {
       }
     }
   }
-  const NOMBRES = { doctors: "médicos", esquemas: "esquemas", precios: "precios", enfermeros: "enfermeros", patients: "pacientes",
+  // Los PDF de los documentos, con el mismo nombre que tenian: los registros apuntan a ese nombre.
+  let documentos = 0;
+  const entradas = Object.entries(contenido.archivos || {});
+  for (const [i, [clave, datos]] of entradas.entries()) {
+    const corte = clave.indexOf("/");
+    avisoImportar(`Copiando documentos… (${i + 1} de ${entradas.length})`);
+    try {
+      await postJson("/api/archivos/importar", { carpeta: clave.slice(0, corte), nombre: clave.slice(corte + 1), datos });
+      documentos += 1;
+    } catch (error) {
+      fallas.push(`${clave.slice(corte + 1)}: ${error.message}`);
+    }
+  }
+  if (documentos) conteo.documentos = documentos;
+  const NOMBRES = { documentos: "documentos PDF", informes: "informes", doctors: "médicos", esquemas: "esquemas", precios: "precios", enfermeros: "enfermeros", patients: "pacientes",
     indicaciones: "indicaciones", bitacoras: "bitácoras", consentimientos: "consentimientos", cotizaciones: "cotizaciones", resumenes: "resúmenes" };
   const texto = Object.entries(conteo).map(([t, n]) => `${n} ${NOMBRES[t] || t}`).join(", ") || "nada";
   const sinFirma = Object.keys(contenido.firmas || {}).length - Object.keys(nuevasFirmas).length;
