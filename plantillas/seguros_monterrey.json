@@ -6,31 +6,560 @@
   "page_width": 612,
   "page_height": 792,
   "fields": [
-    {"key":"patient_last_name_father","label":"Apellido paterno del asegurado","page":0,"x":27.8,"y":152.6,"w":92.2,"h":11.3,"font_size":7,"pdf_field":"nombre 1"},
-    {"key":"patient_last_name_mother","label":"Apellido materno del asegurado","page":0,"x":126.4,"y":152,"w":92.2,"h":11.3,"font_size":7,"pdf_field":"apellido 1"},
-    {"key":"patient_first_names","label":"Nombre(s) del asegurado","page":0,"x":226.8,"y":152.3,"w":220.9,"h":11.3,"font_size":7,"pdf_field":"apellido pa1"},
-    {"key":"patient_age","label":"Edad","page":0,"x":543.1,"y":152.4,"w":41.4,"h":11.3,"font_size":7,"pdf_field":"edad1"},
-    {"key":"diagnosis","label":"Antecedente de cancer","page":0,"x":131.2,"y":309,"w":153.4,"h":11.3,"font_size":6,"pdf_field":"cancer"},
-    {"key":"pathological_history","label":"Otros antecedentes patologicos","page":0,"x":131.2,"y":377,"w":153.4,"h":11.3,"font_size":6,"pdf_field":"otros"},
-    {"key":"symptoms","label":"Evolucion del padecimiento","page":0,"x":362.6,"y":434,"w":219.9,"h":41.3,"font_size":6.5,"pdf_field":"detalles de evolucionp1"},
-    {"key":"patient_current_state","label":"Estado actual del padecimiento","page":0,"x":30.7,"y":476.2,"w":552.1,"h":27.6,"font_size":7,"pdf_field":"detalles de evolucionp2"},
-    {"key":"diagnosis","label":"Diagnostico 1","page":0,"x":40.2,"y":528.1,"w":543.1,"h":11.3,"font_size":7,"pdf_field":"diagnostico 1"},
-    {"key":"doctor_full_name","label":"Nombre del medico (pagina 1)","page":0,"x":78,"y":681.1,"w":250,"h":11.3,"font_size":7,"pdf_field":"firmisima p1"},
-    {"key":"doctor_signature","label":"Firma del medico","page":0,"x":340,"y":675,"w":120,"h":17,"type":"signature"},
-    {"key":"current_status","label":"Exploracion fisica y estudios relevantes","page":1,"x":28,"y":51.5,"w":388.4,"h":29.8,"font_size":7,"pdf_field":"exploracion fisica p2"},
-    {"key":"patient_height","label":"Talla","page":1,"x":445.1,"y":68.1,"w":40.1,"h":12.3,"font_size":7,"pdf_field":"talla p2"},
-    {"key":"patient_weight","label":"Peso","page":1,"x":534.4,"y":68.5,"w":33.1,"h":12.3,"font_size":7,"pdf_field":"pso p2"},
-    {"key":"hospital_name","label":"Hospital donde se realizara el tratamiento","page":1,"x":29.4,"y":243.6,"w":204.8,"h":12.3,"font_size":7,"pdf_field":"hospital p2"},
-    {"key":"treatment_schedule_date","label":"Fecha de programacion de tratamiento (fecha de ingreso)","type":"date","date_format":"ddmmyyyy","page":1,"x":462.7,"y":249.4,"w":101.8,"h":14.1,"font_size":7,"pdf_field":"FECHA ingreso p2"},
-    {"key":"doctor_last_name_father","label":"Apellido paterno del medico","page":3,"x":28.3,"y":245,"w":134.3,"h":12.3,"font_size":7,"pdf_field":"55"},
-    {"key":"doctor_last_name_mother","label":"Apellido materno del medico","page":3,"x":168.1,"y":245,"w":134.3,"h":12.3,"font_size":7,"pdf_field":"56"},
-    {"key":"doctor_first_names","label":"Nombre(s) del medico","page":3,"x":309.5,"y":245,"w":134.3,"h":12.3,"font_size":7,"pdf_field":"57"},
-    {"key":"doctor_specialty","label":"Especialidad","page":3,"x":242.6,"y":270.9,"w":134.3,"h":12.3,"font_size":7,"pdf_field":"60"},
-    {"key":"doctor_license","label":"Cedula profesional","page":3,"x":394.6,"y":270.7,"w":187.9,"h":12.3,"font_size":7,"pdf_field":"61"},
-    {"key":"doctor_specialty_license","label":"Cedula de especialidad/Certificacion","page":3,"x":30.1,"y":296.5,"w":272.7,"h":12.3,"font_size":7,"pdf_field":"62"},
-    {"key":"doctor_email","label":"Correo electronico del medico","page":3,"x":309.8,"y":296.5,"w":272.7,"h":12.3,"font_size":7,"pdf_field":"63"},
-    {"key":"doctor_phone","label":"Telefono del consultorio","page":3,"x":30.1,"y":321.7,"w":272.7,"h":12.3,"font_size":7,"pdf_field":"64"},
-    {"key":"doctor_full_name","label":"Nombre del medico (firma)","page":3,"x":194.3,"y":567.4,"w":295.5,"h":12.3,"font_size":8,"pdf_field":"firma final"},
-    {"key":"doctor_signature","label":"Firma del medico","page":3,"x":196,"y":539,"w":108,"h":28,"type":"signature"}
+    {
+      "key": "patient_last_name_father",
+      "label": "Apellido paterno del asegurado",
+      "pdf_field": "nombre 1"
+    },
+    {
+      "key": "patient_last_name_mother",
+      "label": "Apellido materno del asegurado",
+      "pdf_field": "apellido 1"
+    },
+    {
+      "key": "patient_first_names",
+      "label": "Nombre(s) del asegurado",
+      "pdf_field": "apellido pa1"
+    },
+    {
+      "key": "patient_sex",
+      "label": "Sexo",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Femenino",
+          "pdf_field": "Group3",
+          "state": "Opci#F3n1"
+        },
+        {
+          "value": "Masculino",
+          "pdf_field": "Group3",
+          "state": "Opci#F3n2"
+        }
+      ]
+    },
+    {
+      "key": "patient_age",
+      "label": "Edad",
+      "pdf_field": "edad1"
+    },
+    {
+      "key": "care_cause",
+      "label": "Tipo de evento (reclamo por)",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Accidente",
+          "pdf_field": "Group4",
+          "state": "Opci#F3n3"
+        },
+        {
+          "value": "Enfermedad",
+          "pdf_field": "Group4",
+          "state": "Opci#F3n1"
+        },
+        {
+          "value": "Embarazo",
+          "pdf_field": "Group4",
+          "state": "Opci#F3n2"
+        }
+      ]
+    },
+    {
+      "key": "cardiac_history",
+      "label": "Antecedentes cardiacos",
+      "pdf_field": "cardiacos",
+      "check": "Check Box4"
+    },
+    {
+      "key": "hypertension_history",
+      "label": "Antecedentes hipertensivos",
+      "pdf_field": "hipertenso",
+      "check": "Check Box5"
+    },
+    {
+      "key": "diabetes_history",
+      "label": "Diabetes mellitus",
+      "pdf_field": "diabetes",
+      "check": "Check Box6"
+    },
+    {
+      "key": "hiv_history",
+      "label": "VIH/SIDA",
+      "pdf_field": "vih",
+      "check": "Check Box7"
+    },
+    {
+      "key": "diagnosis",
+      "label": "Antecedente de cancer",
+      "pdf_field": "cancer",
+      "check": "Check Box8"
+    },
+    {
+      "key": "liver_history",
+      "label": "Antecedentes hepaticos",
+      "pdf_field": "hepáticos",
+      "check": "Check Box9"
+    },
+    {
+      "key": "seizure_history",
+      "label": "Antecedentes convulsivos",
+      "pdf_field": "convulsiones",
+      "check": "Check Box10"
+    },
+    {
+      "key": "surgical_history",
+      "label": "Cirugia(s) previas",
+      "pdf_field": "cirugía",
+      "check": "Check Box11"
+    },
+    {
+      "key": "pathological_history",
+      "label": "Otros antecedentes patologicos",
+      "pdf_field": "otros",
+      "check": "Check Box12"
+    },
+    {
+      "key": "smoking",
+      "label": "Fuma (cantidad)",
+      "pdf_field": "fuma",
+      "check": "Check Box13"
+    },
+    {
+      "key": "alcohol_use",
+      "label": "Consume bebidas alcoholicas (tipo y cantidad)",
+      "pdf_field": "alcohol",
+      "check": "Check Box14"
+    },
+    {
+      "key": "drug_use",
+      "label": "Consume o ha consumido drogas (tipo y cantidad)",
+      "pdf_field": "drogas",
+      "check": "Check Box15"
+    },
+    {
+      "key": "weight_loss",
+      "label": "Perdida no intencional de peso (cantidad)",
+      "pdf_field": "peso",
+      "check": "Check Box16"
+    },
+    {
+      "key": "perinatal_history",
+      "label": "Antecedentes perinatales (en caso necesario)",
+      "pdf_field": "perinales",
+      "check": "Check Box17"
+    },
+    {
+      "key": "gyneco_obstetric_history",
+      "label": "Antecedentes gineco-obstetricos (cuando aplique)",
+      "pdf_field": "ginco",
+      "check": "Check Box18"
+    },
+    {
+      "key": "non_pathological_history",
+      "label": "Otros antecedentes no patologicos",
+      "pdf_field": "otrosdos",
+      "check": "Check Box19"
+    },
+    {
+      "key": "condition_start_date",
+      "label": "Fecha de primeros sintomas del padecimiento",
+      "type": "date",
+      "date_format": "ddmmyyyy",
+      "pdf_field": "FECHA P1a"
+    },
+    {
+      "key": "first_consultation_date",
+      "label": "Fecha de primera consulta por este padecimiento",
+      "type": "date",
+      "date_format": "ddmmyyyy",
+      "pdf_field": "FECHA P1b"
+    },
+    {
+      "key": "diagnosis_date",
+      "label": "Fecha de diagnostico de este padecimiento",
+      "type": "date",
+      "date_format": "ddmmyyyy",
+      "pdf_field": "FECHA P1c"
+    },
+    {
+      "key": "symptoms",
+      "label": "Evolucion del padecimiento",
+      "pdf_field": "detalles de evolucionp1"
+    },
+    {
+      "key": "patient_current_state",
+      "label": "Estado actual del padecimiento",
+      "pdf_field": "detalles de evolucionp2"
+    },
+    {
+      "key": "diagnosis",
+      "label": "Diagnostico 1",
+      "pdf_field": "diagnostico 1"
+    },
+    {
+      "key": "condition_type",
+      "label": "Tipo de padecimiento",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Congenito",
+          "pdf_field": "Group5",
+          "state": "Opci#F3n4"
+        },
+        {
+          "value": "Agudo",
+          "pdf_field": "Group5",
+          "state": "Opci#F3n1"
+        },
+        {
+          "value": "Adquirido",
+          "pdf_field": "Group5",
+          "state": "Opci#F3n2"
+        },
+        {
+          "value": "Cronico",
+          "pdf_field": "Group5",
+          "state": "Opci#F3n3"
+        }
+      ],
+      "multiple": true
+    },
+    {
+      "key": "condition_duration",
+      "label": "Cuanto tiempo de evolucion",
+      "pdf_field": "tiempop1"
+    },
+    {
+      "key": "related_condition",
+      "label": "Tiene relacion con otro padecimiento",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Si",
+          "pdf_field": "Group6",
+          "state": "Opci#F3n5"
+        },
+        {
+          "value": "No",
+          "pdf_field": "Group6",
+          "state": "Opci#F3n1"
+        }
+      ]
+    },
+    {
+      "key": "related_condition_detail",
+      "label": "Cual padecimiento relacionado",
+      "pdf_field": "relacion con otro pad"
+    },
+    {
+      "key": "disability",
+      "label": "El padecimiento ocasiono discapacidad",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Si",
+          "pdf_field": "Group7",
+          "state": "Opci#F3n2"
+        },
+        {
+          "value": "No",
+          "pdf_field": "Group7",
+          "state": "Opci#F3n1"
+        },
+        {
+          "value": "Parcial",
+          "pdf_field": "Group7",
+          "state": "Opci#F3n3"
+        },
+        {
+          "value": "Total",
+          "pdf_field": "Group7",
+          "state": "Opci#F3n4"
+        }
+      ],
+      "multiple": true
+    },
+    {
+      "key": "disability_from",
+      "label": "Discapacidad desde",
+      "pdf_field": "desde"
+    },
+    {
+      "key": "disability_to",
+      "label": "Discapacidad hasta",
+      "pdf_field": "hasta"
+    },
+    {
+      "key": "future_treatment",
+      "label": "Continuara recibiendo tratamiento en el futuro",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Si",
+          "pdf_field": "Grouppag1",
+          "state": "Opci#F3n5"
+        },
+        {
+          "value": "No",
+          "pdf_field": "Grouppag1",
+          "state": "Opci#F3n6"
+        }
+      ]
+    },
+    {
+      "key": "future_treatment_detail",
+      "label": "Tratamiento futuro (especificar)",
+      "pdf_field": "especificar p1"
+    },
+    {
+      "key": "doctor_full_name",
+      "label": "Nombre del medico (pagina 1)",
+      "pdf_field": "firmisima p1"
+    },
+    {
+      "key": "doctor_signature",
+      "label": "Firma del medico",
+      "page": 0,
+      "x": 340,
+      "y": 675,
+      "w": 120,
+      "h": 17,
+      "type": "signature"
+    },
+    {
+      "key": "physical_exam_studies",
+      "label": "Exploracion fisica y resultados de estudios relevantes",
+      "pdf_field": "exploracion fisica p2",
+      "multiline": true,
+      "from": [
+        "physical_exam",
+        "studies"
+      ]
+    },
+    {
+      "key": "patient_height",
+      "label": "Talla",
+      "pdf_field": "talla p2"
+    },
+    {
+      "key": "patient_weight",
+      "label": "Peso",
+      "pdf_field": "pso p2"
+    },
+    {
+      "key": "treatment_kind",
+      "label": "Tipo de tratamiento",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Tratamiento quirurgico",
+          "pdf_field": "Check Box21"
+        },
+        {
+          "value": "Tratamiento medico",
+          "pdf_field": "Check Box22"
+        }
+      ],
+      "multiple": true
+    },
+    {
+      "key": "treatment_request",
+      "label": "Indicar",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Programacion de tratamiento",
+          "pdf_field": "Check Box23"
+        },
+        {
+          "value": "Tratamiento ya realizado",
+          "pdf_field": "Check Box24"
+        }
+      ],
+      "multiple": true
+    },
+    {
+      "key": "treatment",
+      "label": "Descripcion del tratamiento (procedimiento o medicamentos, dosis y fecha de inicio)",
+      "pdf_field": "descripción p2",
+      "multiline": true
+    },
+    {
+      "key": "complications",
+      "label": "Hubo complicaciones",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Si",
+          "pdf_field": "Group8",
+          "state": "Opci#F3n7"
+        },
+        {
+          "value": "No",
+          "pdf_field": "Group8",
+          "state": "Opci#F3n1"
+        }
+      ]
+    },
+    {
+      "key": "complications_detail",
+      "label": "Especificar complicaciones",
+      "pdf_field": "esp complicaciones p2"
+    },
+    {
+      "key": "hospital_name",
+      "label": "Hospital donde se realizara el tratamiento",
+      "pdf_field": "hospital p2"
+    },
+    {
+      "key": "hospital_city",
+      "label": "Ciudad del hospital",
+      "pdf_field": "ciudad p2"
+    },
+    {
+      "key": "treatment_schedule_date",
+      "label": "Fecha de programacion de tratamiento (fecha de ingreso)",
+      "type": "date",
+      "date_format": "ddmmyyyy",
+      "pdf_field": "FECHA ingreso p2"
+    },
+    {
+      "key": "discharge_date",
+      "label": "Fecha de egreso",
+      "type": "date",
+      "date_format": "ddmmyyyy",
+      "pdf_field": "FECHA egreso p2"
+    },
+    {
+      "key": "stay_type",
+      "label": "Tipo de estancia",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Urgencia",
+          "pdf_field": "Check Box25"
+        },
+        {
+          "value": "Hospitalaria",
+          "pdf_field": "Check Box26"
+        },
+        {
+          "value": "Corta estancia / ambulatoria",
+          "pdf_field": "Check Box27"
+        }
+      ]
+    },
+    {
+      "key": "doctor_last_name_father",
+      "label": "Apellido paterno del medico",
+      "pdf_field": "55"
+    },
+    {
+      "key": "doctor_last_name_mother",
+      "label": "Apellido materno del medico",
+      "pdf_field": "56"
+    },
+    {
+      "key": "doctor_first_names",
+      "label": "Nombre(s) del medico",
+      "pdf_field": "57"
+    },
+    {
+      "key": "doctor_provider_number",
+      "label": "No. de proveedor (Seguros Monterrey)",
+      "pdf_field": "58"
+    },
+    {
+      "key": "doctor_rfc",
+      "label": "RFC del medico",
+      "pdf_field": "59"
+    },
+    {
+      "key": "doctor_specialty",
+      "label": "Especialidad",
+      "pdf_field": "60"
+    },
+    {
+      "key": "doctor_license",
+      "label": "Cedula profesional",
+      "pdf_field": "61"
+    },
+    {
+      "key": "doctor_specialty_license",
+      "label": "Cedula de especialidad/Certificacion",
+      "pdf_field": "62"
+    },
+    {
+      "key": "doctor_email",
+      "label": "Correo electronico del medico",
+      "pdf_field": "63"
+    },
+    {
+      "key": "doctor_phone",
+      "label": "Telefono del consultorio",
+      "pdf_field": "64"
+    },
+    {
+      "key": "doctor_mobile",
+      "label": "Telefono movil del medico",
+      "pdf_field": "65"
+    },
+    {
+      "key": "doctor_insurer_agreement",
+      "label": "Esta en convenio con Seguros Monterrey",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Si",
+          "pdf_field": "grupo 32",
+          "state": "Opci#F3n3"
+        },
+        {
+          "value": "No",
+          "pdf_field": "grupo 32",
+          "state": "Opci#F3n1"
+        }
+      ]
+    },
+    {
+      "key": "doctor_fee_schedule",
+      "label": "Acepta el tabulador para el pago de honorarios",
+      "type": "choice",
+      "options": [
+        {
+          "value": "Si",
+          "pdf_field": "grupo 33",
+          "state": "Opci#F3n2"
+        },
+        {
+          "value": "No",
+          "pdf_field": "grupo 33",
+          "state": "Opci#F3n1"
+        }
+      ]
+    },
+    {
+      "key": "document_date",
+      "label": "Fecha del informe",
+      "type": "date",
+      "date_format": "ddmmyyyy",
+      "pdf_field": "70"
+    },
+    {
+      "key": "doctor_full_name",
+      "label": "Nombre del medico (firma)",
+      "pdf_field": "firma final"
+    },
+    {
+      "key": "doctor_signature",
+      "label": "Firma del medico",
+      "page": 3,
+      "x": 196,
+      "y": 539,
+      "w": 108,
+      "h": 28,
+      "type": "signature"
+    }
   ]
 }

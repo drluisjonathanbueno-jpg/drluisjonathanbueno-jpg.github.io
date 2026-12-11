@@ -76,19 +76,21 @@ const HOSPITALS_KEY = "fillinfo.hospitals";
 const SECTIONS = [
   ["Tramite y poliza", ["procedure_type", "policy_number", "care_cause"]],
   ["Paciente", []],
-  ["Antecedentes", ["pathological_history", "non_pathological_history", "gyneco_obstetric_history", "perinatal_history", "allergies", "comorbidities"]],
+  ["Antecedentes", ["pathological_history", "cardiac_history", "hypertension_history", "diabetes_history", "hiv_history",
+    "liver_history", "seizure_history", "surgical_history", "non_pathological_history", "smoking", "alcohol_use", "drug_use", "weight_loss", "gyneco_obstetric_history", "perinatal_history", "allergies", "comorbidities"]],
   ["Padecimiento y diagnóstico", [
-    "condition_start_date", "origin_condition", "symptoms", "diagnosis_date", "diagnosis", "diagnosis_cie10", "stage",
+    "condition_start_date", "first_consultation_date", "origin_condition", "symptoms", "diagnosis_date", "diagnosis", "diagnosis_cie10", "stage",
     "clinical_summary", "treatment_sequence",
-    "tnm_stage", "condition_type", "related_condition", "related_condition_detail",
+    "tnm_stage", "condition_type", "condition_duration", "related_condition", "related_condition_detail",
+    "disability", "disability_from", "disability_to", "future_treatment", "future_treatment_detail",
   ]],
   ["Exploracion y estudios", [
-    "pulse", "respiration", "temperature", "blood_pressure", "ecog", "physical_exam", "studies", "current_status",
+    "pulse", "respiration", "temperature", "blood_pressure", "ecog", "physical_exam", "studies", "physical_exam_studies", "current_status",
     "patient_current_state", "complications", "complications_date", "complications_detail",
   ]],
   ["Tratamiento y hospital", [
-    "treatment_start_date", "treatment", "surgical_equipment", "hospital_name", "hospital_city", "hospital_state",
-    "stay_type", "treatment_schedule_date", "additional_info",
+    "treatment_start_date", "treatment_kind", "treatment_request", "treatment", "surgical_equipment", "hospital_name", "hospital_city", "hospital_state",
+    "stay_type", "treatment_schedule_date", "discharge_date", "additional_info",
   ]],
   ["Médico tratante", ["interconsultation"]],
   ["Cierre", ["document_date"]],
@@ -586,7 +588,17 @@ function templateFields() {
   return fields;
 }
 
+// Campos que el formato pide juntos ("from"): p. ej. exploracion fisica + estudios en un solo recuadro.
+function completarCombinados() {
+  for (const field of templateFields()) {
+    if (!Array.isArray(field.from) || hasValue(field.key)) continue;
+    const partes = field.from.map((key) => String(state.values[key] || "").trim()).filter(Boolean);
+    if (partes.length) state.values[field.key] = partes.join(". ").replace(/\.\.\s/g, ". ");
+  }
+}
+
 function missingKeys() {
+  completarCombinados();
   return templateFields().filter((field) => !hasValue(field.key)).map((field) => field.key);
 }
 

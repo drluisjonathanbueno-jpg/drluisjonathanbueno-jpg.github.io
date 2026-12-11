@@ -802,6 +802,9 @@ const InformesMotor = (() => {
     return Boolean(campo.pdf_field || campo.pdf_fields || campo.pdf_lines || campo.pdf_chars || campo.options);
   }
 
+  const RESPUESTA_NEGATIVA = /^(no\b|neg|niega|ningun|sin\b|nada\b|ausente|0\b|-+$)/i;
+  const esAfirmativo = (valor) => Boolean(espacios(valor)) && !RESPUESTA_NEGATIVA.test(espacios(valor));
+
   function destinos(plantilla, valores) {
     const salida = {};
     const avisos = [];
@@ -809,9 +812,12 @@ const InformesMotor = (() => {
       const valor = espacios(valores[campo.key] ?? "");
       if (!valor || !usaCamposDelPdf(campo)) continue;
       const etiqueta = campo.label || campo.key;
+      // "check": casilla junto al dato que se marca cuando el dato es positivo (no "Negado", "No", "Ninguno").
+      if (campo.check && esAfirmativo(valor)) salida[campo.check] = true;
       if (campo.type === "choice") {
         for (const elegido of campo.multiple ? valor.split(/\s*,\s*/) : [valor]) {
           const opcion = (campo.options || []).find((o) => o.value === elegido);
+          if (opcion && opcion.state) continue; // boton redondo de un grupo: se marca despues
           if (opcion) salida[opcion.pdf_field] = true;
           else if (elegido) avisos.push(`${etiqueta}: "${elegido}" no es una opcion del formato`);
         }
@@ -975,16 +981,34 @@ const InformesMotor = (() => {
       throw new Error("El PDF cargado no contiene los campos de esta plantilla. Verifica que el PDF corresponda al informe seleccionado.");
     }
     // Grupos de casillas con un mismo nombre (also_check): se marca la opcion indicada.
+    // Tambien las opciones de botones redondos (radio): {"pdf_field": grupo, "state": valor de la opcion}.
     const estados = {};
-    for (const c of plantilla.fields || []) if (espacios(valores[c.key] ?? "")) Object.assign(estados, c.also_check || {});
-    for (const [nombre, estado] of Object.entries(estados)) {
+    const agregar = (nombre, estado) => { (estados[nombre] = estados[nombre] || []).push(String(estado)); };
+    for (const c of plantilla.fields || []) {
+      const valor = espacios(valores[c.key] ?? "");
+      if (!valor) continue;
+      for (const [nombre, estado] of Object.entries(c.also_check || {})) agregar(nombre, estado);
+      if (c.type === "choice") {
+        for (const elegido of c.multiple ? valor.split(/\s*,\s*/) : [valor]) {
+          const opcion = (c.options || []).find((o) => o.value === elegido);
+          if (opcion && opcion.state) agregar(opcion.pdf_field, opcion.state);
+        }
+      }
+    }
+    // "Opci#F3n1" (como lo nombra el PDF) es "Opción1" ya leido.
+    const sinEscapes = (t) => t.replace(/#([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+    for (const [nombre, lista] of Object.entries(estados)) {
       const campo = formulario.getFieldMaybe(nombre);
       if (!campo) continue;
+      const buscados = lista.map(sinEscapes);
+      let primero = null;
       for (const w of campo.acroField.getWidgets()) {
         const encendido = w.getOnValue();
-        w.dict.set(PDFName.of("AS"), encendido && encendido.decodeText() === String(estado) ? encendido : PDFName.of("Off"));
+        const elegido = Boolean(encendido) && buscados.includes(encendido.decodeText());
+        w.dict.set(PDFName.of("AS"), elegido ? encendido : PDFName.of("Off"));
+        if (elegido && (!primero || encendido.decodeText() === buscados[0])) primero = encendido;
       }
-      campo.acroField.dict.set(PDFName.of("V"), PDFName.of(String(estado)));
+      if (primero) campo.acroField.dict.set(PDFName.of("V"), primero);
     }
     const faltan = Object.keys(metas).filter((n) => !hallados.has(n)).sort();
     if (faltan.length) avisos.push("Campos no encontrados en el PDF: " + faltan.join(", "));
