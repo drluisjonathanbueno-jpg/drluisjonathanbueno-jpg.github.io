@@ -37,7 +37,11 @@
   function mostrar(indice) {
     const escena = ESCENAS[indice];
     const capa = capas[1 - visible];
+    let hecho = false;
     const lista = () => {
+      // Se llama desde onload, decode() o la revision de abajo: solo cuenta la primera.
+      if (hecho || capa.getAttribute("src") !== `/bosque/${escena.archivo}`) return;
+      hecho = true;
       capa.style.objectPosition = escena.foco;
       capa.dataset.giro = escena.giro;
       // Reinicia el movimiento de camara de esta capa y la funde sobre la anterior.
@@ -55,6 +59,10 @@
     capa.onerror = () => { if (actual < 0) sala.dataset.ambiente = "nieve"; };
     capa.src = `/bosque/${escena.archivo}`;
     if (capa.complete && capa.naturalWidth) lista();
+    // En DocuMed portatil (fotos servidas por el service worker) el aviso "load" a veces no llega al abrir la
+    // pagina y el ventanal se quedaba en el cielo de noche: decode() y una revision breve lo cubren.
+    else if (capa.decode) capa.decode().then(lista, () => {});
+    setTimeout(() => { if (capa.complete && capa.naturalWidth) lista(); }, 1500);
   }
 
   function programar() {
